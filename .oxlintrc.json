@@ -1,0 +1,10 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	"plugins": ["typescript", "oxc"],
+	"ignorePatterns": ["out", "dist"],
+	"rules": {
+		"no-unused-vars": "error",
+		"no-empty": "error",
+		"no-console": ["error", { "allow": ["warn", "error", "info"] }]
+	}
+}

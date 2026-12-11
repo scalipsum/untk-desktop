@@ -1,0 +1,46 @@
+{
+	"name": "untk-desktop",
+	"productName": "UNTK",
+	"version": "0.1.0",
+	"description": "Desktop shell for the UNTK Labs apps",
+	"author": "UNTK Labs",
+	"license": "UNLICENSED",
+	"private": true,
+	"main": "out/main/index.js",
+	"scripts": {
+		"dev": "electron-vite dev",
+		"build": "electron-vite build",
+		"preview": "electron-vite preview",
+		"typecheck": "tsc --noEmit -p tsconfig.json",
+		"lint": "oxlint --deny-warnings src",
+		"format": "prettier --write .",
+		"format:check": "prettier --check .",
+		"prepare": "husky"
+	},
+	"lint-staged": {
+		"*.{ts,tsx,js,mjs}": [
+			"oxlint --deny-warnings --no-error-on-unmatched-pattern",
+			"prettier --write"
+		],
+		"*.{json,css,md,html,yml,yaml}": "prettier --write"
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.12",
+		"electron": "45.7.0",
+		"electron-builder": "26.18.0",
+		"electron-vite": "6.0.0",
+		"husky": "^9.1.7",
+		"lint-staged": "^17.7.0",
+		"oxlint": "^1.97.0",
+		"prettier": "^3.10.2",
+		"typescript": "7.0.2",
+		"vite": "8.4.2"
+	},
+	"dependencies": {
+		"electron-updater": "^6.8.11"
+	},
+	"trustedDependencies": [
+		"electron",
+		"esbuild"
+	]
+}
