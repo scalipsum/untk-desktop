@@ -16,7 +16,7 @@ export function startSelfUpdate() {
 	autoUpdater.on('update-downloaded', () => {
 		notifier.show({
 			key: 'shell',
-			title: 'UNTK Desktop update ready',
+			title: 'UNTK Labs update ready',
 			actionLabel: 'Restart',
 			onAction: () => autoUpdater.quitAndInstall(),
 		})

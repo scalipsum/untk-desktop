@@ -1,4 +1,4 @@
-# UNTK Desktop
+# UNTK Labs (desktop)
 
 Desktop app (macOS, Windows, Linux) for the UNTK Labs apps. It loads the live web apps, so every app deploy reaches the desktop app instantly — no app code lives here.
 
