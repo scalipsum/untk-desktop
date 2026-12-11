@@ -1,4 +1,5 @@
 import { app, BaseWindow } from 'electron'
+import { installMenu } from './menu'
 import { createShell, type Shell } from './shell'
 
 let shell: Shell | undefined
@@ -13,6 +14,7 @@ if (!app.requestSingleInstanceLock()) {
 	})
 
 	app.whenReady().then(() => {
+		installMenu(() => shell)
 		shell = createShell()
 		app.on('activate', () => {
 			if (BaseWindow.getAllWindows().length === 0) shell = createShell()
