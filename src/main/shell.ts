@@ -34,7 +34,7 @@ export function createShell(): Shell {
 		y: saved.bounds?.y,
 		minWidth: 360,
 		minHeight: 500,
-		title: 'UNTK',
+		title: 'UNTK Labs',
 		backgroundColor: '#1c1c1c',
 		titleBarStyle: 'default',
 		show: false,
