@@ -1,5 +1,6 @@
 import { app, BaseWindow } from 'electron'
 import { createShell, type Shell } from './shell'
+import { startSelfUpdate } from './self-update'
 
 let shell: Shell | undefined
 
@@ -14,6 +15,7 @@ if (!app.requestSingleInstanceLock()) {
 
 	app.whenReady().then(() => {
 		shell = createShell()
+		startSelfUpdate()
 		app.on('activate', () => {
 			if (BaseWindow.getAllWindows().length === 0) shell = createShell()
 			else shell?.window.show()

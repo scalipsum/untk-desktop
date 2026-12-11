@@ -1,0 +1,46 @@
+appId: com.untklabs.desktop
+productName: UNTK
+copyright: Copyright © UNTK Labs
+directories:
+  output: release
+  buildResources: build
+files:
+  - out/**
+  - package.json
+icon: build/icon.png
+artifactName: UNTK-${version}-${arch}.${ext}
+publish:
+  provider: github
+  owner: scalipsum
+  repo: untk-desktop
+  releaseType: release
+mac:
+  category: public.app-category.productivity
+  icon: build/icon.icns
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+    - target: zip
+      arch: [x64, arm64]
+dmg:
+  artifactName: UNTK-${version}-${arch}.${ext}
+win:
+  icon: build/icon.png
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  oneClick: true
+  perMachine: false
+  artifactName: UNTK-Setup-${version}-${arch}.${ext}
+linux:
+  icon: build/icon.png
+  category: Office
+  maintainer: UNTK Labs <dev@untklabs.com>
+  target:
+    - target: AppImage
+      arch: [x64]
+    - target: deb
+      arch: [x64]
