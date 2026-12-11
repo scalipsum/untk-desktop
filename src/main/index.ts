@@ -1,4 +1,5 @@
 import { app, BaseWindow } from 'electron'
+import { installMenu } from './menu'
 import { createShell, type Shell } from './shell'
 import { startSelfUpdate } from './self-update'
 
@@ -14,6 +15,7 @@ if (!app.requestSingleInstanceLock()) {
 	})
 
 	app.whenReady().then(() => {
+		installMenu(() => shell)
 		shell = createShell()
 		startSelfUpdate()
 		app.on('activate', () => {
