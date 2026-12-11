@@ -1,7 +1,7 @@
 {
 	"name": "untk-desktop",
-	"productName": "UNTK",
-	"version": "0.1.2",
+	"productName": "UNTK Labs",
+	"version": "0.1.3",
 	"description": "Desktop shell for the UNTK Labs apps",
 	"author": "UNTK Labs",
 	"license": "UNLICENSED",
