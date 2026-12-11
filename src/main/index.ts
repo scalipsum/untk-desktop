@@ -1,9 +1,18 @@
 import { app, BaseWindow } from 'electron'
+import { startDeployWatcher } from './deploy-watcher'
 import { installMenu } from './menu'
+import { createOverlay } from './overlay'
 import { createShell, type Shell } from './shell'
 import { startSelfUpdate } from './self-update'
 
 let shell: Shell | undefined
+
+function openShell() {
+	shell = createShell()
+	createOverlay(shell)
+	startDeployWatcher(shell)
+	return shell
+}
 
 if (!app.requestSingleInstanceLock()) {
 	app.quit()
@@ -16,10 +25,10 @@ if (!app.requestSingleInstanceLock()) {
 
 	app.whenReady().then(() => {
 		installMenu(() => shell)
-		shell = createShell()
+		openShell()
 		startSelfUpdate()
 		app.on('activate', () => {
-			if (BaseWindow.getAllWindows().length === 0) shell = createShell()
+			if (BaseWindow.getAllWindows().length === 0) openShell()
 			else shell?.window.show()
 		})
 	})
