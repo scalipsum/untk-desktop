@@ -24,7 +24,11 @@ jobs:
         run: node node_modules/electron/install.js
       - run: bun run build
       - name: Package and publish
-        run: bunx electron-builder --publish always
+        run: |
+          for v in CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID; do
+            [ -z "${!v}" ] && unset "$v"
+          done
+          bunx electron-builder --publish always
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
