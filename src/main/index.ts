@@ -1,4 +1,6 @@
 import { app, BaseWindow } from 'electron'
+import { startDeployWatcher } from './deploy-watcher'
+import { createOverlay } from './overlay'
 import { createShell, type Shell } from './shell'
 
 let shell: Shell | undefined
@@ -14,6 +16,8 @@ if (!app.requestSingleInstanceLock()) {
 
 	app.whenReady().then(() => {
 		shell = createShell()
+		createOverlay(shell)
+		startDeployWatcher(shell)
 		app.on('activate', () => {
 			if (BaseWindow.getAllWindows().length === 0) shell = createShell()
 			else shell?.window.show()
