@@ -17,8 +17,9 @@
 		"dist:win": "electron-vite build && electron-builder --win",
 		"dist:linux": "electron-vite build && electron-builder --linux",
 		"release": "electron-vite build && electron-builder --publish always",
-		"typecheck": "tsc --noEmit -p tsconfig.json",
+		"typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p test/tsconfig.json",
 		"lint": "oxlint --deny-warnings src",
+		"test": "bun test ./test",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
 		"prepare": "husky"
@@ -31,6 +32,7 @@
 		"*.{json,css,md,html,yml,yaml}": "prettier --write"
 	},
 	"devDependencies": {
+		"@types/bun": "^1.4.5",
 		"@types/node": "^26.6.12",
 		"electron": "45.7.0",
 		"electron-builder": "26.18.0",
