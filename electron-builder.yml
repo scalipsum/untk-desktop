@@ -6,6 +6,7 @@ directories:
   buildResources: build
 files:
   - out/**
+  - resources/**
   - package.json
 icon: build/icon.png
 artifactName: UNTK-Labs-${version}-${arch}.${ext}
@@ -19,6 +20,14 @@ mac:
   icon: build/icon.icns
   hardenedRuntime: true
   gatekeeperAssess: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.inherit.plist
+  extendInfo:
+    NSMicrophoneUsageDescription: UNTK Labs transcribes your side of a call on this Mac. Audio never leaves your Mac.
+    NSAudioCaptureUsageDescription: UNTK Labs transcribes the other side of a call on this Mac. Audio never leaves your Mac.
+  extraFiles:
+    - from: native/transcriber/dist/untk-transcriber
+      to: MacOS/untk-transcriber
   target:
     - target: dmg
       arch: [x64, arm64]

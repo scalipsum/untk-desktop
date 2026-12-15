@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Toasts | Call Transcript design</title>
+		<link rel="stylesheet" href="tokens.css" />
+		<link rel="stylesheet" href="mock.css" />
+		<script>
+			;(function () {
+				var q = location.search
+				var h = document.documentElement
+				if (q.indexOf('light') < 0) h.classList.add('dark')
+				window.addEventListener('DOMContentLoaded', function () {
+					var b = document.getElementById('theme')
+					if (!b) return
+					var sync = function () {
+						b.textContent = h.classList.contains('dark') ? 'Switch to light' : 'Switch to dark'
+					}
+					sync()
+					b.addEventListener('click', function () {
+						h.classList.toggle('dark')
+						sync()
+					})
+				})
+			})()
+		</script>
+	</head>
+	<body>
+		<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+			<symbol id="i-video" viewBox="0 0 24 24">
+				<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" />
+				<rect x="2" y="6" width="14" height="12" rx="2" />
+			</symbol>
+			<symbol id="i-mic" viewBox="0 0 24 24">
+				<path d="M12 19v3" />
+				<path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+				<rect x="9" y="2" width="6" height="13" rx="3" />
+			</symbol>
+			<symbol id="i-volume" viewBox="0 0 24 24">
+				<path
+					d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"
+				/>
+				<path d="M16 9a5 5 0 0 1 0 6" />
+				<path d="M19.364 18.364a9 9 0 0 0 0-12.728" />
+			</symbol>
+			<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+			<symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+			<symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+			<symbol id="i-chev-d" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+			<symbol id="i-folder" viewBox="0 0 24 24">
+				<path
+					d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+				/>
+			</symbol>
+			<symbol id="i-doc" viewBox="0 0 24 24">
+				<path
+					d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+				/>
+				<path d="M14 2v5a1 1 0 0 0 1 1h5" />
+				<path d="M10 9H8" />
+				<path d="M16 13H8" />
+				<path d="M16 17H8" />
+			</symbol>
+			<symbol id="i-folder-plus" viewBox="0 0 24 24">
+				<path d="M12 10v6" />
+				<path d="M9 13h6" />
+				<path
+					d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+				/>
+			</symbol>
+			<symbol id="i-doc-plus" viewBox="0 0 24 24">
+				<path
+					d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+				/>
+				<path d="M14 2v5a1 1 0 0 0 1 1h5" />
+				<path d="M9 15h6" />
+				<path d="M12 18v-6" />
+			</symbol>
+			<symbol id="i-x" viewBox="0 0 24 24">
+				<path d="M18 6 6 18" />
+				<path d="m6 6 12 12" />
+			</symbol>
+			<symbol id="i-loader" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></symbol>
+			<symbol id="i-square" viewBox="0 0 24 24">
+				<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" />
+			</symbol>
+			<symbol id="i-headphones" viewBox="0 0 24 24">
+				<path
+					d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"
+				/>
+			</symbol>
+			<symbol id="i-alert" viewBox="0 0 24 24">
+				<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+				<path d="M12 9v4" />
+				<path d="M12 17h.01" />
+			</symbol>
+			<symbol id="i-ext" viewBox="0 0 24 24">
+				<path d="M15 3h6v6" />
+				<path d="M10 14 21 3" />
+				<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+			</symbol>
+			<symbol id="i-bluetooth" viewBox="0 0 24 24"><path d="m7 7 10 10-5 5V2l5 5L7 17" /></symbol>
+		</svg>
+		<div class="toolbar">
+			<a href="index.html">Index</a><button id="theme" type="button"></button>
+		</div>
+
+		<h1>Toasts</h1>
+		<p class="lede">
+			Reuses the existing overlay toast unchanged: 64 px high, 10 px radius, 8 px dot, 13 px / 500
+			title, orange <code>#ff9500</code> action with <code>#1c1c1c</code> text. Its own palette
+			follows <code>prefers-color-scheme</code>. Three small extensions to <code>Notice</code>:
+			<code>tone</code> (<code>info</code> | <code>progress</code> | <code>success</code> |
+			<code>warning</code> | <code>error</code>), optional <code>actionLabel</code>, optional
+			<code>timeoutMs</code>. Dot colours: success <code>#4cb782</code> dark /
+			<code>#438160</code> light, error <code>#ff7a7a</code> dark / <code>#c42828</code> light,
+			warning and info keep the existing orange. Progress swaps the dot for a 12 px spinner (2 px
+			ring, orange top arc, 0.8 s).
+		</p>
+		<p class="note">
+			Key for every toast of this feature: <code>call-transcript</code> (one slot, replaced in
+			place). Saved and warning toasts auto-dismiss after 15 s, errors stay until dismissed,
+			progress stays until replaced.
+		</p>
+		<h2>Dark</h2>
+		<div class="dark" style="background: #0e0e0e; padding: 24px; border-radius: 12px">
+			<div class="grid" style="color: #fff">
+				<div class="case">
+					<div class="tag">
+						<b>n1 processing</b> Replaces the Stop state. No action, no close. Same key as the next
+						toast, so it is replaced in place
+					</div>
+					<div class="ov">
+						<div class="toast">
+							<span class="ring"></span><span class="t">Saving your call to Docs…</span>
+						</div>
+					</div>
+				</div>
+				<div class="case">
+					<div class="tag">
+						<b>n2 saved</b> Title ends with the destination. Action opens the new document in the
+						Docs view
+					</div>
+					<div class="ov">
+						<div class="toast">
+							<span class="dot ok"></span><span class="t">Call saved to Meetings</span
+							><button class="act" type="button">Open in Docs</button
+							><button class="x" type="button" aria-label="Dismiss">×</button>
+						</div>
+					</div>
+				</div>
+				<div class="case">
+					<div class="tag"><b>n3 saved-doc</b> When the target was an existing new document</div>
+					<div class="ov">
+						<div class="toast">
+							<span class="dot ok"></span><span class="t">Call saved to Weekly sync</span
+							><button class="act" type="button">Open in Docs</button
+							><button class="x" type="button" aria-label="Dismiss">×</button>
+						</div>
+					</div>
+				</div>
+				<div class="case">
+					<div class="tag">
+						<b>n4 saved-no-summary</b> Haiku failed, the transcript is saved with a placeholder
+					</div>
+					<div class="ov">
+						<div class="toast">
+							<span class="dot"></span><span class="t">Saved without a summary</span
+							><button class="act" type="button">Open in Docs</button
+							><button class="x" type="button" aria-label="Dismiss">×</button>
+						</div>
+					</div>
+				</div>
+				<div class="case">
+					<div class="tag">
+						<b>n5 error-save</b> Docs call failed. Transcript file is kept on disk. Retry re-runs
+						summary and save
+					</div>
+					<div class="ov">
+						<div class="toast">
+							<span class="dot bad"></span><span class="t">Could not save the call to Docs</span
+							><button class="act" type="button">Retry</button
+							><button class="x" type="button" aria-label="Dismiss">×</button>
+						</div>
+					</div>
+				</div>
+				<div class="case">
+					<div class="tag">
+						<b>n6 error-auth</b> Docs token refused. Opens the connect window, then saves
+					</div>
+					<div class="ov">
+						<div class="toast">
+							<span class="dot bad"></span><span class="t">Docs access ended</span
+							><button class="act" type="button">Reconnect</button
+							><button class="x" type="button" aria-label="Dismiss">×</button>
+						</div>
+					</div>
+				</div>
+				<div class="case">
+					<div class="tag">
+						<b>n7 error-capture</b> Fatal helper error after start (stopped with reason error).
+						Whatever was transcribed is saved first
+					</div>
+					<div class="ov">
+						<div class="toast">
+							<span class="dot bad"></span><span class="t">Recording stopped</span
+							><button class="act" type="button">Save transcript</button
+							><button class="x" type="button" aria-label="Dismiss">×</button>
+						</div>
+					</div>
+				</div>
+				<div class="case">
+					<div class="tag">
+						<b>n8 source-lost</b> Non-fatal (device_not_found, system_tap_failed). Recording
+						continues
+					</div>
+					<div class="ov">
+						<div class="toast">
+							<span class="dot"></span
+							><span class="t">Lost the microphone. Still recording the call.</span
+							><button class="x" type="button" aria-label="Dismiss">×</button>
+						</div>
+					</div>
+				</div>
+				<div class="case">
+					<div class="tag">
+						<b>n9 silence</b> No audio on either source for 10 min. Prompt, never a silent stop
+					</div>
+					<div class="ov">
+						<div class="toast">
+							<span class="dot"></span><span class="t">No audio for 10 minutes</span
+							><button class="act" type="button">Stop</button
+							><button class="x" type="button" aria-label="Dismiss">×</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<h2>Light</h2>
+		<div class="light" style="background: #e9e9e9; padding: 24px; border-radius: 12px">
+			<div class="grid" style="color: #1c1c1c">
+				<div class="case">
+					<div class="tag">
+						<b>n1 processing</b> Replaces the Stop state. No action, no close. Same key as the next
+						toast, so it is replaced in place
+					</div>
+					<div class="ov">
+						<div class="toast">
+							<span class="ring"></span><span class="t">Saving your call to Docs…</span>
+						</div>
+					</div>
+				</div>
+				<div class="case">
+					<div class="tag">
+						<b>n2 saved</b> Title ends with the destination. Action opens the new document in the
+						Docs view
+					</div>
+					<div class="ov">
+						<div class="toast">
+							<span class="dot ok"></span><span class="t">Call saved to Meetings</span
+							><button class="act" type="button">Open in Docs</button
+							><button class="x" type="button" aria-label="Dismiss">×</button>
+						</div>
+					</div>
+				</div>
+				<div class="case">
+					<div class="tag"><b>n3 saved-doc</b> When the target was an existing new document</div>
+					<div class="ov">
+						<div class="toast">
+							<span class="dot ok"></span><span class="t">Call saved to Weekly sync</span
+							><button class="act" type="button">Open in Docs</button
+							><button class="x" type="button" aria-label="Dismiss">×</button>
+						</div>
+					</div>
+				</div>
+				<div class="case">
+					<div class="tag">
+						<b>n4 saved-no-summary</b> Haiku failed, the transcript is saved with a placeholder
+					</div>
+					<div class="ov">
+						<div class="toast">
+							<span class="dot"></span><span class="t">Saved without a summary</span
+							><button class="act" type="button">Open in Docs</button
+							><button class="x" type="button" aria-label="Dismiss">×</button>
+						</div>
+					</div>
+				</div>
+				<div class="case">
+					<div class="tag">
+						<b>n5 error-save</b> Docs call failed. Transcript file is kept on disk. Retry re-runs
+						summary and save
+					</div>
+					<div class="ov">
+						<div class="toast">
+							<span class="dot bad"></span><span class="t">Could not save the call to Docs</span
+							><button class="act" type="button">Retry</button
+							><button class="x" type="button" aria-label="Dismiss">×</button>
+						</div>
+					</div>
+				</div>
+				<div class="case">
+					<div class="tag">
+						<b>n6 error-auth</b> Docs token refused. Opens the connect window, then saves
+					</div>
+					<div class="ov">
+						<div class="toast">
+							<span class="dot bad"></span><span class="t">Docs access ended</span
+							><button class="act" type="button">Reconnect</button
+							><button class="x" type="button" aria-label="Dismiss">×</button>
+						</div>
+					</div>
+				</div>
+				<div class="case">
+					<div class="tag">
+						<b>n7 error-capture</b> Fatal helper error after start (stopped with reason error).
+						Whatever was transcribed is saved first
+					</div>
+					<div class="ov">
+						<div class="toast">
+							<span class="dot bad"></span><span class="t">Recording stopped</span
+							><button class="act" type="button">Save transcript</button
+							><button class="x" type="button" aria-label="Dismiss">×</button>
+						</div>
+					</div>
+				</div>
+				<div class="case">
+					<div class="tag">
+						<b>n8 source-lost</b> Non-fatal (device_not_found, system_tap_failed). Recording
+						continues
+					</div>
+					<div class="ov">
+						<div class="toast">
+							<span class="dot"></span
+							><span class="t">Lost the microphone. Still recording the call.</span
+							><button class="x" type="button" aria-label="Dismiss">×</button>
+						</div>
+					</div>
+				</div>
+				<div class="case">
+					<div class="tag">
+						<b>n9 silence</b> No audio on either source for 10 min. Prompt, never a silent stop
+					</div>
+					<div class="ov">
+						<div class="toast">
+							<span class="dot"></span><span class="t">No audio for 10 minutes</span
+							><button class="act" type="button">Stop</button
+							><button class="x" type="button" aria-label="Dismiss">×</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<h2>Stacked with another notice</h2>
+		<div class="dark" style="background: #0e0e0e; padding: 24px; border-radius: 12px; color: #fff">
+			<div class="ov" style="margin-left: auto">
+				<div class="toast">
+					<span class="dot ok"></span><span class="t">Call saved to Meetings</span
+					><button class="act" type="button">Open in Docs</button
+					><button class="x" type="button" aria-label="Dismiss">×</button>
+				</div>
+				<div class="toast">
+					<span class="dot"></span><span class="t">UNTK Tasks was updated</span
+					><button class="act" type="button">Reload</button
+					><button class="x" type="button" aria-label="Dismiss">×</button>
+				</div>
+			</div>
+		</div>
+	</body>
+</html>
