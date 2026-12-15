@@ -49,7 +49,12 @@ export type SourceIssue = { source: AudioSource; code: string }
 export type SignInResult = 'ok' | 'cancelled' | 'denied' | 'failed'
 
 export type TranscriptApi = {
-	init: () => Promise<{ signedIn: boolean; me: string; target: SaveTarget | null }>
+	init: () => Promise<{
+		signedIn: boolean
+		me: string
+		target: SaveTarget | null
+		recentNames: string[]
+	}>
 	permissions: () => Promise<Permissions>
 	requestPermissions: (sources: Record<AudioSource, boolean>) => Promise<Permissions>
 	openSettings: (source: AudioSource) => Promise<void>

@@ -77,6 +77,7 @@ const state = {
 	draft: MEETINGS_TARGET,
 	meetingsExists: false,
 	names: [] as string[],
+	recentNames: [] as string[],
 	devices: [] as InputDevice[],
 	micId: null as string | null,
 	menuOpen: false,
@@ -319,9 +320,18 @@ function saveToField() {
 function chipField() {
 	const input = h('input', {
 		type: 'text',
+		list: 'recent-names',
 		placeholder: state.names.length ? '' : 'Add names, press Enter',
 		'aria-label': 'Between',
 	}) as HTMLInputElement
+	const chosen = new Set(state.names.map((name) => name.toLowerCase()))
+	const suggestions = h(
+		'datalist',
+		{ id: 'recent-names' },
+		...state.recentNames
+			.filter((name) => !chosen.has(name.toLowerCase()))
+			.map((name) => h('option', { value: name })),
+	)
 	const commit = () => {
 		const parts = input.value
 			.split(/[,\n]/)
@@ -376,7 +386,13 @@ function chipField() {
 			),
 		),
 	)
-	return h('div', { class: 'field chips', click: () => input.focus() }, ...chips, input)
+	return h(
+		'div',
+		{ class: 'field chips', click: () => input.focus() },
+		...chips,
+		input,
+		suggestions,
+	)
 }
 
 function currentDevice() {
@@ -1090,6 +1106,7 @@ async function start() {
 	state.signedIn = init.signedIn
 	state.docs = init.signedIn ? 'ok' : 'sign-in'
 	state.names = init.me ? [init.me] : []
+	state.recentNames = init.recentNames
 	if (init.target) state.target = init.target
 	state.permissions = await api.permissions()
 	if (allowed()) await enterReady()

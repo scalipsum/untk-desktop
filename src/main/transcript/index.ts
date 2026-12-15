@@ -23,10 +23,11 @@ import {
 import { HelperError, TranscriberHelper } from './helper'
 import { openPopup, type Popup, type PopupHandlers } from './popup'
 import {
-	loadTarget,
+	loadSettings,
 	newRecordId,
 	pendingRecords,
 	readSegments,
+	rememberNames,
 	removeRecord,
 	saveTarget,
 	segmentsPath,
@@ -352,11 +353,15 @@ export function createTranscript(options: {
 	}
 
 	const handlers: PopupHandlers = {
-		init: async () => ({
-			signedIn: await isSignedIn().catch(() => false),
-			me: memberName(),
-			target: await loadTarget(),
-		}),
+		init: async () => {
+			const settings = await loadSettings()
+			return {
+				signedIn: await isSignedIn().catch(() => false),
+				me: memberName(),
+				target: settings.target,
+				recentNames: settings.names,
+			}
+		},
 		permissions: async () => {
 			const result = await helper.request({ cmd: 'permissions' }, QUERY_TIMEOUT_MS)
 			return { mic: result.mic, system: result.system }
@@ -432,6 +437,7 @@ export function createTranscript(options: {
 					outputPath: segmentsPath(id),
 				})
 				const record: TranscriptRecord = { id, between, target, startedAt: started.startedAt }
+				await rememberNames(between).catch(noop)
 				await writeRecord(record)
 				recording = record
 				const startedAt = Date.parse(started.startedAt)

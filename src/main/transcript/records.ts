@@ -72,17 +72,42 @@ export async function pendingRecords(): Promise<TranscriptRecord[]> {
 
 const settingsPath = () => join(app.getPath('userData'), 'call-transcript.json')
 
-export async function loadTarget(): Promise<SaveTarget | null> {
+const RECENT_NAMES_MAX = 30
+
+type Settings = { target: SaveTarget | null; names: string[] }
+
+export async function loadSettings(): Promise<Settings> {
 	try {
-		const { target } = JSON.parse(await readFile(settingsPath(), 'utf8')) as { target?: SaveTarget }
-		return target && typeof target.parentTitle === 'string' ? target : null
+		const raw = JSON.parse(await readFile(settingsPath(), 'utf8')) as Partial<Settings>
+		const target = raw.target && typeof raw.target.parentTitle === 'string' ? raw.target : null
+		const names = Array.isArray(raw.names)
+			? raw.names.filter((name): name is string => typeof name === 'string')
+			: []
+		return { target, names }
 	} catch {
-		return null
+		return { target: null, names: [] }
 	}
+}
+
+async function updateSettings(change: Partial<Settings>) {
+	const next = { ...(await loadSettings()), ...change }
+	await writeFile(settingsPath(), JSON.stringify(next))
 }
 
 export async function saveTarget(target: SaveTarget) {
 	const folder: SaveTarget = { ...target }
 	delete folder.newDocumentTitle
-	await writeFile(settingsPath(), JSON.stringify({ target: folder }))
+	await updateSettings({ target: folder })
+}
+
+export async function rememberNames(names: string[]) {
+	const { names: previous } = await loadSettings()
+	const seen = new Set<string>()
+	const merged = [...names, ...previous].filter((name) => {
+		const key = name.trim().toLowerCase()
+		if (!key || seen.has(key)) return false
+		seen.add(key)
+		return true
+	})
+	await updateSettings({ names: merged.slice(0, RECENT_NAMES_MAX) })
 }

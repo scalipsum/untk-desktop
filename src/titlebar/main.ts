@@ -14,7 +14,6 @@ const button = document.getElementById('call') as HTMLButtonElement
 const tip = document.getElementById('tip')!
 
 const TOOLTIP_DELAY_MS = 400
-const BUSY_LABEL = { stopping: 'Finishing…', summarizing: 'Summarizing…', saving: 'Saving…' }
 
 let status: TranscriptStatus | null = null
 let ticker: ReturnType<typeof setInterval> | undefined
@@ -29,9 +28,7 @@ function span(className: string, ...children: (Node | string)[]) {
 
 function tooltipText() {
 	if (!status) return ''
-	if (status.phase.state === 'recording') return 'Stop Transcribing'
-	if (status.phase.state === 'idle') return 'Call Transcript'
-	return ''
+	return status.phase.state === 'recording' ? 'Stop Transcribing' : ''
 }
 
 function render() {
@@ -59,9 +56,9 @@ function render() {
 		tick()
 		ticker = setInterval(tick, 1000)
 	} else if (phase.state === 'idle') {
-		button.className = setupOpen ? 'open' : ''
+		button.className = setupOpen ? 'idle open' : 'idle'
 		button.setAttribute('aria-label', 'Call Transcript')
-		button.replaceChildren(icon('video', 16))
+		button.replaceChildren(icon('video', 16), span('', 'Call Transcript'))
 	} else if (phase.state === 'saved') {
 		button.className = 'done'
 		button.setAttribute('aria-label', 'Saved')
@@ -69,8 +66,8 @@ function render() {
 	} else {
 		button.className = 'busy'
 		button.setAttribute('aria-busy', 'true')
-		button.setAttribute('aria-label', BUSY_LABEL[phase.state])
-		button.replaceChildren(icon('spinner', 14, 'spin'), span('', BUSY_LABEL[phase.state]))
+		button.setAttribute('aria-label', 'Saving…')
+		button.replaceChildren(icon('spinner', 14, 'spin'), span('', 'Saving…'))
 	}
 	if (!tip.hidden) tip.textContent = tooltipText()
 }
