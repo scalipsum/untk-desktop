@@ -16,15 +16,25 @@ export default defineConfig(({ mode }) => {
 			plugins: [externalizeDepsPlugin()],
 			build: {
 				rollupOptions: {
-					input: { overlay: resolve(__dirname, 'src/preload/overlay.ts') },
+					input: {
+						overlay: resolve(__dirname, 'src/preload/overlay.ts'),
+						titlebar: resolve(__dirname, 'src/preload/titlebar.ts'),
+						transcript: resolve(__dirname, 'src/preload/transcript.ts'),
+					},
 					output: { format: 'cjs', entryFileNames: '[name].cjs' },
 				},
 			},
 		},
 		renderer: {
-			root: 'src/overlay',
+			root: 'src',
 			build: {
-				rollupOptions: { input: { overlay: resolve(__dirname, 'src/overlay/index.html') } },
+				rollupOptions: {
+					input: {
+						overlay: resolve(__dirname, 'src/overlay/index.html'),
+						titlebar: resolve(__dirname, 'src/titlebar/index.html'),
+						transcript: resolve(__dirname, 'src/transcript/index.html'),
+					},
+				},
 			},
 		},
 	}

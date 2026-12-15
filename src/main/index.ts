@@ -4,14 +4,22 @@ import { installMenu } from './menu'
 import { createOverlay } from './overlay'
 import { createShell, type Shell } from './shell'
 import { startSelfUpdate } from './self-update'
+import { createTitlebar } from './titlebar'
+import { createTranscript, type Transcript } from './transcript'
 
 let shell: Shell | undefined
+let transcript: Transcript | undefined
 
 function openShell() {
 	shell = createShell()
+	createTitlebar(shell, transcript)
 	createOverlay(shell)
 	startDeployWatcher(shell)
 	return shell
+}
+
+function ensureShell() {
+	return shell && !shell.window.isDestroyed() ? shell : openShell()
 }
 
 if (!app.requestSingleInstanceLock()) {
@@ -24,8 +32,11 @@ if (!app.requestSingleInstanceLock()) {
 	})
 
 	app.whenReady().then(() => {
-		installMenu(() => shell)
+		if (process.platform === 'darwin')
+			transcript = createTranscript({ getShell: () => shell, ensureShell })
+		installMenu(() => shell, transcript)
 		openShell()
+		void transcript?.retryPending()
 		startSelfUpdate()
 		app.on('activate', () => {
 			if (BaseWindow.getAllWindows().length === 0) openShell()

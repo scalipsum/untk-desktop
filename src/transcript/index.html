@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta
+			http-equiv="Content-Security-Policy"
+			content="default-src 'self'; style-src 'self' 'unsafe-inline'"
+		/>
+		<title>Call Transcript</title>
+		<style>
+			:root {
+				--bg: #1c1c1c;
+				--panel: #242424;
+				--border: #333333;
+				--text: #f2f2f2;
+				--muted: #a0a0a0;
+				--accent: #ff9500;
+				--danger: #ff453a;
+				--ok: #30d158;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			html,
+			body {
+				margin: 0;
+				background: var(--bg);
+				color: var(--text);
+				font:
+					13px -apple-system,
+					BlinkMacSystemFont,
+					system-ui,
+					sans-serif;
+				user-select: none;
+			}
+			main {
+				display: flex;
+				flex-direction: column;
+				gap: 16px;
+				padding: 20px;
+			}
+			section[hidden],
+			[hidden] {
+				display: none !important;
+			}
+			section {
+				display: flex;
+				flex-direction: column;
+				gap: 8px;
+			}
+			h1 {
+				margin: 0;
+				font-size: 17px;
+			}
+			h2 {
+				margin: 0;
+				font-size: 12px;
+				font-weight: 600;
+				text-transform: uppercase;
+				letter-spacing: 0.04em;
+				color: var(--muted);
+			}
+			p {
+				margin: 0;
+				color: var(--muted);
+				line-height: 1.4;
+			}
+			.row {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+			}
+			.grow {
+				flex: 1;
+				min-width: 0;
+			}
+			button,
+			input,
+			select {
+				font: inherit;
+				color: var(--text);
+				background: var(--panel);
+				border: 1px solid var(--border);
+				border-radius: 6px;
+				padding: 6px 10px;
+			}
+			button {
+				cursor: pointer;
+			}
+			button:disabled {
+				opacity: 0.5;
+				cursor: default;
+			}
+			button.primary {
+				background: var(--accent);
+				border-color: var(--accent);
+				color: #1c1c1c;
+				font-weight: 600;
+			}
+			#record {
+				padding: 10px;
+			}
+			.status {
+				color: var(--muted);
+			}
+			.status.granted {
+				color: var(--ok);
+			}
+			.status.denied,
+			.status.restricted {
+				color: var(--danger);
+			}
+			#tree {
+				max-height: 180px;
+				overflow-y: auto;
+				background: var(--panel);
+				border: 1px solid var(--border);
+				border-radius: 6px;
+				padding: 4px;
+			}
+			.node {
+				display: flex;
+				align-items: center;
+				gap: 4px;
+				padding: 3px 6px;
+				border-radius: 4px;
+				cursor: pointer;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+			.node.selected {
+				background: #3a3a3a;
+			}
+			.node .twisty {
+				width: 14px;
+				color: var(--muted);
+				flex: none;
+			}
+			.node .hint {
+				color: var(--muted);
+			}
+			.meter {
+				height: 6px;
+				border-radius: 3px;
+				background: var(--panel);
+				overflow: hidden;
+			}
+			.meter > div {
+				height: 100%;
+				width: 0;
+				background: var(--ok);
+				transition: width 60ms linear;
+			}
+			.label {
+				width: 44px;
+				color: var(--muted);
+			}
+			.error {
+				color: var(--danger);
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<h1>Call Transcript</h1>
+
+			<section id="loading"><p>Loading…</p></section>
+
+			<section id="permissions" hidden>
+				<h2>Permissions</h2>
+				<p>Audio is transcribed on this Mac and never uploaded. Only the text is saved to Docs.</p>
+				<div class="row">
+					<span class="grow">Microphone (you)</span>
+					<span class="status" id="perm-mic"></span>
+					<button id="settings-mic" hidden>Open System Settings</button>
+				</div>
+				<div class="row">
+					<span class="grow">System audio (them)</span>
+					<span class="status" id="perm-system"></span>
+					<button id="settings-system" hidden>Open System Settings</button>
+				</div>
+				<div class="row">
+					<button id="perm-recheck">Check again</button>
+					<span class="grow"></span>
+					<button id="perm-continue" class="primary" disabled>Continue</button>
+				</div>
+			</section>
+
+			<section id="setup" hidden>
+				<h2>Save to</h2>
+				<div id="signed-out" hidden>
+					<p>Sign in to Docs to choose where the transcript is saved.</p>
+					<div class="row"><button id="sign-in" class="primary">Sign in to Docs</button></div>
+				</div>
+				<div id="signed-in" hidden>
+					<div id="tree"></div>
+					<div class="row" id="create-row">
+						<button id="new-folder">New folder</button>
+						<button id="new-document">New document</button>
+					</div>
+					<div class="row" id="name-row" hidden>
+						<input id="name-input" class="grow" />
+						<button id="name-ok">Create</button>
+						<button id="name-cancel">Cancel</button>
+					</div>
+				</div>
+				<p class="error" id="docs-error" hidden></p>
+
+				<h2>Between</h2>
+				<input id="between" placeholder="Jane Doe, Vlad Bibire" />
+
+				<h2>Microphone</h2>
+				<select id="mic"></select>
+				<div class="row">
+					<span class="label">You</span>
+					<div class="meter grow"><div id="meter-mic"></div></div>
+				</div>
+				<div class="row">
+					<span class="label">Them</span>
+					<div class="meter grow"><div id="meter-system"></div></div>
+				</div>
+				<p id="source-issue" class="error" hidden></p>
+				<p>Use headphones so the other side is not picked up by your mic.</p>
+				<p id="model"></p>
+
+				<button id="record" class="primary" disabled>Record</button>
+				<p class="error" id="record-error" hidden></p>
+			</section>
+		</main>
+		<script type="module" src="./main.ts"></script>
+	</body>
+</html>
