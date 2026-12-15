@@ -1,0 +1,121 @@
+/* Subset of the UNTK Docs tokens (untk-docs: src/index.css, docs/design/tokens.css), read-only copy.
+   Light is :root, dark is .dark on <html>. Names match Docs so the coders can map 1:1.
+   Only the three "call-*" tokens at the bottom are new. */
+
+:root,
+.light {
+	--radius: 8px;
+	--radius-sm: 4px;
+	--radius-md: 6px;
+	--radius-menu: 10px;
+	--radius-xl: 12px;
+
+	--motion-fast: 100ms;
+	--motion-base: 150ms;
+	--ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+	--font-sans:
+		'Inter Variable', Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont,
+		'Segoe UI Variable Display', 'Segoe UI', Helvetica, 'Apple Color Emoji', Arial, sans-serif;
+	--font-system: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+	--font-mono: 'Geist Mono Variable', SFMono-Regular, Menlo, Consolas, monospace;
+
+	color-scheme: light;
+	--app: #ffffff;
+	--background: #ffffff;
+	--foreground: #2c2c2b;
+	--subtle-foreground: #5f5e59;
+	--muted: #f1f1ef;
+	--muted-foreground: #6b6a66;
+	--placeholder: #73726e;
+	--faint-foreground: #a19e99;
+	--popover: #ffffff;
+	--popover-foreground: #2c2c2b;
+	--primary: #fe9900;
+	--primary-hover: #ed8e00;
+	--primary-foreground: #242424;
+	--accent: rgb(33 27 23 / 0.05);
+	--accent-press: rgb(33 27 23 / 0.09);
+	--destructive: #c42828;
+	--destructive-solid: #c42828;
+	--border: #ededec;
+	--border-strong: #dfdfde;
+	--border-raised: rgb(42 28 0 / 0.07);
+	--input: rgb(55 53 47 / 0.16);
+	--field: rgb(66 35 3 / 0.03);
+	--ring: #c97a00;
+	--indicator: #c97a00;
+	--tooltip: #191919;
+	--tooltip-foreground: #f0efed;
+	--chip: #f1f1ef;
+	--chip-border: #e6e5e3;
+	--overlay: rgb(15 15 15 / 0.6);
+	--highlight: rgb(33 27 23 / 0.05);
+	--row-selected: color-mix(in srgb, var(--primary) 14%, var(--background));
+	--sidebar: #f9f8f7;
+	--sidebar-border: #f0efed;
+	--inline-code: #d1403b;
+	--inline-code-bg: rgb(135 131 120 / 0.15);
+
+	--elevation-button: inset 0 0 0 1px var(--border-strong);
+	--elevation-card: 0 0 0 1px var(--border);
+	--elevation-input: inset 0 0 0 1px var(--input);
+	--elevation-input-focus: inset 0 0 0 1px var(--ring), 0 0 0 1px var(--ring);
+	--elevation-input-invalid: inset 0 0 0 1px var(--destructive), 0 0 0 1px var(--destructive);
+	--elevation-primary: inset 0 0 0 1px rgb(15 15 15 / 0.1), 0 1px 2px rgb(15 15 15 / 0.1);
+	--elevation-popover:
+		0 0 0 1px rgb(42 28 0 / 0.07), 0 5px 8px rgb(25 25 25 / 0.027), 0 20px 24px rgb(25 25 25 / 0.05);
+	--elevation-dialog:
+		0 0 0 1px rgb(15 15 15 / 0.05), 0 5px 10px rgb(15 15 15 / 0.1), 0 15px 40px rgb(15 15 15 / 0.2);
+
+	--call-live: #c42828;
+	--call-live-bg: rgb(196 40 40 / 0.1);
+	--call-live-bg-hover: rgb(196 40 40 / 0.18);
+	--call-ok: #438160;
+}
+
+.dark {
+	color-scheme: dark;
+	--app: #191919;
+	--background: #191919;
+	--foreground: #f0efed;
+	--subtle-foreground: #bcbab6;
+	--muted: #2a2a2a;
+	--muted-foreground: #9b9a97;
+	--placeholder: #918e89;
+	--faint-foreground: #7d7a75;
+	--popover: #252525;
+	--popover-foreground: #f0efed;
+	--accent: rgb(255 255 255 / 0.055);
+	--accent-press: rgb(255 255 255 / 0.094);
+	--destructive: #ff7a7a;
+	--destructive-solid: #d92d2d;
+	--border: #2f2f2f;
+	--border-strong: #3a3a3a;
+	--border-raised: #383836;
+	--input: rgb(255 255 235 / 0.1);
+	--field: rgb(252 252 252 / 0.03);
+	--ring: #fe9900;
+	--indicator: #fe9900;
+	--tooltip: #2f2f2f;
+	--chip: #2a2a2a;
+	--chip-border: #383836;
+	--overlay: rgb(0 0 0 / 0.6);
+	--highlight: rgb(255 255 255 / 0.055);
+	--row-selected: color-mix(in srgb, var(--primary) 14%, var(--background));
+	--sidebar: #202020;
+	--sidebar-border: #2c2c2b;
+
+	--elevation-primary: inset 0 0 0 1px rgb(15 15 15 / 0.1), 0 1px 2px rgb(15 15 15 / 0.2);
+	--elevation-popover:
+		0 0 0 1px var(--border-raised), 0 14px 28px -6px rgb(25 25 25 / 0.2),
+		0 2px 4px -1px rgb(25 25 25 / 0.118);
+	--elevation-dialog:
+		0 0 0 1px var(--border-raised), 0 24px 48px rgb(25 25 25 / 0.64),
+		0 4px 12px rgb(25 25 25 / 0.56);
+
+	--call-live: #ff7a7a;
+	--call-live-bg: rgb(217 45 45 / 0.2);
+	--call-live-bg-hover: rgb(217 45 45 / 0.32);
+	--call-ok: #4cb782;
+}
