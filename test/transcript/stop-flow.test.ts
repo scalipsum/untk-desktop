@@ -74,8 +74,12 @@ mock.module('../../src/main/transcript/popup', () => ({
 }))
 
 const trayStates: string[] = []
+const tray = { fail: false }
 mock.module('../../src/main/transcript/tray', () => ({
-	createCallTray: () => (next: { state: string }) => trayStates.push(next.state),
+	createCallTray: () => (next: { state: string }) => {
+		if (tray.fail) throw new Error('ENOENT: tray icon missing')
+		trayStates.push(next.state)
+	},
 }))
 
 mock.module('../../src/main/transcript/docs-auth', () => docsAuthStub)
@@ -148,6 +152,7 @@ beforeEach(() => {
 	helperState.afterStart = undefined
 	auth.signedIn = true
 	docs.failCreate = undefined
+	tray.fail = false
 })
 
 describe('stop flow', () => {
@@ -259,6 +264,18 @@ describe('stop flow', () => {
 		expect(helperState.requests.map((r) => r.cmd)).toContain('stop')
 		expect(transcript.status().phase.state).not.toBe('recording')
 		transcript.toggle()
+	})
+
+	test('a tray failure after the helper started keeps recording and closes the popup', async () => {
+		tray.fail = true
+		transcript.toggle()
+		await popupHandlers.record({ between: ['Dana'], micDeviceId: null, target })
+		expect(transcript.status().phase.state).toBe('recording')
+		expect(transcript.status().setupOpen).toBe(false)
+		tray.fail = false
+		transcript.toggle()
+		await Bun.sleep(100)
+		expect(helperState.requests.map((r) => r.cmd)).toContain('stop')
 	})
 
 	test('a second record while one runs is refused', async () => {

@@ -1,4 +1,5 @@
 import { BrowserWindow, app, safeStorage } from 'electron'
+import { log } from '../log'
 import { createHash, randomBytes } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
@@ -70,7 +71,7 @@ function load(): Stored {
 			if (raw.mcpUrl === url) cache = raw
 		}
 	} catch (error) {
-		console.warn('[docs-auth] could not read stored credentials', error)
+		log.warn('[docs-auth] could not read stored credentials', error)
 	}
 	return cache
 }
@@ -78,7 +79,7 @@ function load(): Stored {
 function save(next: Stored) {
 	cache = next
 	if (!safeStorage.isEncryptionAvailable()) {
-		console.warn('[docs-auth] safeStorage unavailable, credentials kept in memory only')
+		log.warn('[docs-auth] safeStorage unavailable, credentials kept in memory only')
 		return
 	}
 	writeFileSync(storeFile(), safeStorage.encryptString(JSON.stringify(next)), { mode: 0o600 })
@@ -383,6 +384,6 @@ export async function signOut(): Promise<void> {
 			signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
 		})
 	} catch (error) {
-		console.warn('[docs-auth] revoke failed', error)
+		log.warn('[docs-auth] revoke failed', error)
 	}
 }

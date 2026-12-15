@@ -6,6 +6,7 @@ directories:
   buildResources: build
 files:
   - out/**
+  - resources/**
   - package.json
 icon: build/icon.png
 artifactName: UNTK-Labs-${version}-${arch}.${ext}

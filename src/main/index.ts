@@ -1,5 +1,6 @@
 import { app, BaseWindow } from 'electron'
 import { startDeployWatcher } from './deploy-watcher'
+import { initLog } from './log'
 import { installMenu } from './menu'
 import { createOverlay } from './overlay'
 import { createShell, type Shell } from './shell'
@@ -32,6 +33,7 @@ if (!app.requestSingleInstanceLock()) {
 	})
 
 	app.whenReady().then(() => {
+		initLog(app.getPath('userData'))
 		if (process.platform === 'darwin')
 			transcript = createTranscript({ getShell: () => shell, ensureShell })
 		installMenu(() => shell, transcript)
