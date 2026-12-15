@@ -31,7 +31,21 @@ require('readline')
 			case 'levels-only':
 				session = 'levels'
 				break
+			case 'prepare':
+				if (command.locale === 'slow') {
+					let step = 0
+					const tick = setInterval(() => {
+						step++
+						if (step < 6) out({ type: 'assets', locale: 'en-US', state: 'downloading', progress: step / 6 })
+						else {
+							clearInterval(tick)
+							out({ type: 'prepared', id, locale: 'en-US' })
+						}
+					}, 60)
+				}
+				break
 			case 'start':
+				if (command.outputPath === 'hang') return
 				if (session) return out({ type: 'error', id, code: 'busy', message: 'busy', fatal: false })
 				if (command.outputPath === 'fatal')
 					return out({ type: 'error', id, code: 'invalid_output_path', message: 'x', fatal: true })
@@ -140,6 +154,38 @@ describe('TranscriberHelper protocol', () => {
 		const { helper } = await load()
 		const error = await helper.request({ cmd: 'prepare' }, 150).catch((reason) => reason)
 		expect(error.code).toBe('timeout')
+		await helper.shutdown()
+	})
+
+	test('prepare keeps waiting while assets progress arrives', async () => {
+		const { helper } = await load()
+		const prepared = await helper.request({ cmd: 'prepare', locale: 'slow' }, 150)
+		expect(prepared.type).toBe('prepared')
+		await helper.shutdown()
+	})
+
+	test('prepare times out when assets progress stops', async () => {
+		const { helper } = await load()
+		const error = await helper.request({ cmd: 'prepare' }, 150).catch((reason) => reason)
+		expect(error.code).toBe('timeout')
+		expect(error.message).toContain('prepare')
+		await helper.shutdown()
+	})
+
+	test('start and request-permissions have default timeouts', async () => {
+		const { DEFAULT_TIMEOUTS, TranscriberHelper } = await import('../../src/main/transcript/helper')
+		expect(DEFAULT_TIMEOUTS.start).toBeGreaterThan(0)
+		expect(DEFAULT_TIMEOUTS.prepare).toBeGreaterThan(0)
+		expect(DEFAULT_TIMEOUTS['request-permissions']).toBeGreaterThan(0)
+		const helper = new TranscriberHelper({ start: 150, 'request-permissions': 150 })
+		const start = await helper
+			.request({ cmd: 'start', micDeviceId: null, outputPath: 'hang' })
+			.catch((reason) => reason)
+		expect(start.code).toBe('timeout')
+		const permissions = await helper
+			.request({ cmd: 'request-permissions', mic: true, system: true })
+			.catch((reason) => reason)
+		expect(permissions.code).toBe('timeout')
 		await helper.shutdown()
 	})
 

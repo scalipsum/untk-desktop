@@ -89,25 +89,37 @@ export async function loadSettings(): Promise<Settings> {
 	}
 }
 
-async function updateSettings(change: Partial<Settings>) {
-	const next = { ...(await loadSettings()), ...change }
-	await writeFile(settingsPath(), JSON.stringify(next))
+let settingsQueue: Promise<unknown> = Promise.resolve()
+
+function withSettingsLock<T>(task: () => Promise<T>): Promise<T> {
+	const run = settingsQueue.then(task, task)
+	settingsQueue = run.catch(() => undefined)
+	return run
+}
+
+async function updateSettings(change: (current: Settings) => Partial<Settings>) {
+	await withSettingsLock(async () => {
+		const current = await loadSettings()
+		await mkdir(app.getPath('userData'), { recursive: true })
+		await writeFile(settingsPath(), JSON.stringify({ ...current, ...change(current) }))
+	})
 }
 
 export async function saveTarget(target: SaveTarget) {
 	const folder: SaveTarget = { ...target }
 	delete folder.newDocumentTitle
-	await updateSettings({ target: folder })
+	await updateSettings(() => ({ target: folder }))
 }
 
 export async function rememberNames(names: string[]) {
-	const { names: previous } = await loadSettings()
-	const seen = new Set<string>()
-	const merged = [...names, ...previous].filter((name) => {
-		const key = name.trim().toLowerCase()
-		if (!key || seen.has(key)) return false
-		seen.add(key)
-		return true
+	await updateSettings(({ names: previous }) => {
+		const seen = new Set<string>()
+		const merged = [...names, ...previous].filter((name) => {
+			const key = name.trim().toLowerCase()
+			if (!key || seen.has(key)) return false
+			seen.add(key)
+			return true
+		})
+		return { names: merged.slice(0, RECENT_NAMES_MAX) }
 	})
-	await updateSettings({ names: merged.slice(0, RECENT_NAMES_MAX) })
 }

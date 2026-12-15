@@ -15,6 +15,8 @@ type FakeHelper = {
 	crashes: (() => void)[]
 	shutdowns: number
 	failStop?: boolean
+	failStart?: Error
+	afterStart?: () => void
 }
 const helperState: FakeHelper = { requests: [], events: [], crashes: [], shutdowns: 0 }
 
@@ -41,8 +43,11 @@ mock.module('../../src/main/transcript/helper', () => ({
 		}
 		async request(command: { cmd: string }) {
 			helperState.requests.push(command)
-			if (command.cmd === 'start')
+			if (command.cmd === 'start') {
+				if (helperState.failStart) throw helperState.failStart
+				helperState.afterStart?.()
 				return { type: 'started', mode: 'record', startedAt: new Date().toISOString() }
+			}
 			if (command.cmd === 'stop' && helperState.failStop) throw new Error('helper_exited')
 			if (command.cmd === 'stop') return { type: 'stopped', reason: 'requested' }
 			return { type: command.cmd }
@@ -139,6 +144,8 @@ beforeEach(() => {
 	created.length = 0
 	helperState.requests.length = 0
 	helperState.failStop = false
+	helperState.failStart = undefined
+	helperState.afterStart = undefined
 	auth.signedIn = true
 	docs.failCreate = undefined
 })
@@ -221,6 +228,39 @@ describe('stop flow', () => {
 		await pendingRecords()
 	})
 
+	test('a stop that lands while the session is still starting ends it through the save path', async () => {
+		helperState.afterStart = () => emit({ type: 'stopped', mode: 'record', reason: 'error' })
+		transcript.toggle()
+		await popupHandlers.record({ between: ['Dana'], micDeviceId: null, target })
+		await Bun.sleep(50)
+		expect(transcript.status().phase.state).toBe('idle')
+		expect(lastNotice().title).toBe('Recording stopped')
+		expect(lastNotice().actionLabel).toBe('Save transcript')
+		const record = (await pendingRecords()).sort((a, b) => a.id.localeCompare(b.id)).at(-1)!
+		expect(record.durationSec).toBeGreaterThanOrEqual(0)
+		writeFileSync(
+			segmentsPath(record.id),
+			`${JSON.stringify({ source: 'system', start: 1, end: 3, text: 'Hello there.' })}\n`,
+		)
+		lastNotice().onAction!()
+		await Bun.sleep(100)
+		expect(created).toHaveLength(1)
+		expect(existsSync(segmentsPath(record.id))).toBe(false)
+	})
+
+	test('a start timeout surfaces its code, stops the helper and leaves the session idle', async () => {
+		const { HelperError } = await import('../../src/main/transcript/helper')
+		helperState.failStart = new HelperError('timeout', 'timeout: start got no response for 30s')
+		transcript.toggle()
+		const error = await popupHandlers
+			.record({ between: [], micDeviceId: null, target })
+			.catch((reason: Error) => reason)
+		expect(String(error)).toContain('timeout')
+		expect(helperState.requests.map((r) => r.cmd)).toContain('stop')
+		expect(transcript.status().phase.state).not.toBe('recording')
+		transcript.toggle()
+	})
+
 	test('a second record while one runs is refused', async () => {
 		await startRecording()
 		const error = await popupHandlers
@@ -239,6 +279,19 @@ describe('recent names', () => {
 		expect((await loadSettings()).names).toEqual(['lee', 'Priya', 'Dana'])
 		await rememberNames(Array.from({ length: 40 }, (_, i) => `Person ${i}`))
 		expect((await loadSettings()).names).toHaveLength(30)
+	})
+
+	test('concurrent name and target writes do not lose each other', async () => {
+		const { saveTarget } = await import('../../src/main/transcript/records')
+		await Promise.all([
+			...Array.from({ length: 10 }, (_, i) => rememberNames([`Racer ${i}`])),
+			saveTarget({ parentId: 'p1', parentTitle: 'Racing', meetings: false }),
+			rememberNames(['Late Racer']),
+		])
+		const settings = await loadSettings()
+		expect(settings.target?.parentTitle).toBe('Racing')
+		for (let i = 0; i < 10; i++) expect(settings.names).toContain(`Racer ${i}`)
+		expect(settings.names).toContain('Late Racer')
 	})
 
 	test('recording stores the names the user typed, including people outside the org', async () => {
