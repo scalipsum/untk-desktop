@@ -23,6 +23,7 @@ export function createOverlay(shell: Shell) {
 	shell.window.contentView.addChildView(view)
 
 	const notices = new Map<string, Notice>()
+	const timers = new Map<string, ReturnType<typeof setTimeout>>()
 
 	const layout = () => {
 		if (!notices.size) {
@@ -38,17 +39,25 @@ export function createOverlay(shell: Shell) {
 		view.setVisible(true)
 	}
 
+	const send = () =>
+		view.webContents.send(
+			'notices',
+			[...notices.values()].map(({ key, title, tone, actionLabel }) => ({
+				key,
+				title,
+				tone: tone ?? 'info',
+				actionLabel: actionLabel ?? null,
+			})),
+		)
+
 	const sync = () => {
-		if (!view.webContents.isLoading()) {
-			view.webContents.send(
-				'notices',
-				[...notices.values()].map(({ key, title, actionLabel }) => ({ key, title, actionLabel })),
-			)
-		}
+		if (!view.webContents.isLoading()) send()
 		layout()
 	}
 
 	const dismiss = (key: string) => {
+		clearTimeout(timers.get(key))
+		timers.delete(key)
 		if (notices.delete(key)) sync()
 	}
 
@@ -56,7 +65,7 @@ export function createOverlay(shell: Shell) {
 		if (event.sender !== view.webContents) return
 		const notice = notices.get(key)
 		dismiss(key)
-		notice?.onAction()
+		notice?.onAction?.()
 	}
 
 	const onDismiss = (event: IpcMainEvent, key: string) => {
@@ -65,7 +74,10 @@ export function createOverlay(shell: Shell) {
 
 	ipcMain.on('notice:act', onAct)
 	ipcMain.on('notice:dismiss', onDismiss)
-	view.webContents.on('did-finish-load', sync)
+	view.webContents.on('did-finish-load', () => {
+		send()
+		layout()
+	})
 	shell.onResize(layout)
 	shell.window.on('closed', () => {
 		ipcMain.off('notice:act', onAct)
@@ -74,8 +86,15 @@ export function createOverlay(shell: Shell) {
 
 	setNotifier({
 		show: (notice) => {
+			clearTimeout(timers.get(notice.key))
+			timers.delete(notice.key)
 			notices.delete(notice.key)
 			notices.set(notice.key, notice)
+			if (notice.timeoutMs)
+				timers.set(
+					notice.key,
+					setTimeout(() => dismiss(notice.key), notice.timeoutMs),
+				)
 			sync()
 		},
 		dismiss,

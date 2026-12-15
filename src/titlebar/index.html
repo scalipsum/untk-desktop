@@ -7,94 +7,17 @@
 			content="default-src 'self'; style-src 'self' 'unsafe-inline'"
 		/>
 		<title>UNTK title bar</title>
-		<style>
-			:root {
-				--bg: #161616;
-				--border: #2a2a2a;
-				--text: #e6e6e6;
-				--muted: #a0a0a0;
-				--hover: #2a2a2a;
-				--recording: #ff453a;
-			}
-			html,
-			body {
-				margin: 0;
-				height: 100%;
-				overflow: hidden;
-				background: var(--bg);
-				color: var(--text);
-				font:
-					13px -apple-system,
-					BlinkMacSystemFont,
-					system-ui,
-					sans-serif;
-				user-select: none;
-				cursor: default;
-			}
-			#bar {
-				display: flex;
-				align-items: center;
-				gap: 12px;
-				height: 100%;
-				box-sizing: border-box;
-				padding: 0 10px 0 84px;
-				border-bottom: 1px solid var(--border);
-				-webkit-app-region: drag;
-			}
-			#bar.fullscreen {
-				padding-left: 14px;
-			}
-			#title {
-				flex: 1;
-				min-width: 0;
-				overflow: hidden;
-				text-overflow: ellipsis;
-				white-space: nowrap;
-				font-weight: 500;
-			}
-			#transcript {
-				display: flex;
-				align-items: center;
-				gap: 6px;
-				height: 26px;
-				padding: 0 10px;
-				border: 0;
-				border-radius: 6px;
-				background: transparent;
-				color: var(--muted);
-				font: inherit;
-				font-variant-numeric: tabular-nums;
-				-webkit-app-region: no-drag;
-			}
-			#transcript:hover:not(:disabled) {
-				background: var(--hover);
-				color: var(--text);
-			}
-			#transcript[data-state='recording'] {
-				color: var(--recording);
-			}
-			#transcript:disabled {
-				opacity: 0.6;
-			}
-			#transcript[hidden] {
-				display: none;
-			}
-			.dot {
-				width: 8px;
-				height: 8px;
-				border-radius: 50%;
-				background: var(--recording);
-			}
-			svg {
-				width: 16px;
-				height: 16px;
-			}
-		</style>
+		<link rel="stylesheet" href="../shared/tokens.css" />
+		<link rel="stylesheet" href="./titlebar.css" />
 	</head>
 	<body>
 		<div id="bar">
+			<span></span>
 			<span id="title"></span>
-			<button id="transcript" type="button" hidden></button>
+			<div id="right">
+				<span id="tip" role="tooltip" hidden></span>
+				<button id="call" type="button" hidden></button>
+			</div>
 		</div>
 		<script type="module" src="./main.ts"></script>
 	</body>

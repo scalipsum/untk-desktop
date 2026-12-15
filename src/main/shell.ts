@@ -1,10 +1,12 @@
-import { BaseWindow, WebContentsView, session, shell as electronShell } from 'electron'
+import { BaseWindow, WebContentsView, nativeTheme, session, shell as electronShell } from 'electron'
 import { APPS, START_APP, appById, appForUrl, type AppId } from './apps'
 import { handleDownloads } from './downloads'
 import { loadWindowState, saveWindowState } from './window-state'
 
 export const PARTITION = 'persist:untk'
 export const TITLEBAR_HEIGHT = process.platform === 'darwin' ? 38 : 0
+
+export const shellBackground = () => (nativeTheme.shouldUseDarkColors ? '#202020' : '#f9f8f7')
 const BACKGROUND_LOAD_DELAY_MS = 1500
 const SAVE_STATE_DELAY_MS = 500
 const IDENTITY_PROVIDER_HOSTS = [
@@ -38,7 +40,7 @@ export function createShell(): Shell {
 		minWidth: 360,
 		minHeight: 500,
 		title: 'UNTK Labs',
-		backgroundColor: '#1c1c1c',
+		backgroundColor: shellBackground(),
 		...(TITLEBAR_HEIGHT
 			? { titleBarStyle: 'hidden' as const, trafficLightPosition: { x: 14, y: 12 } }
 			: { titleBarStyle: 'default' as const }),
@@ -166,6 +168,9 @@ export function createShell(): Shell {
 		})
 	}
 
+	const onTheme = () => window.setBackgroundColor(shellBackground())
+	nativeTheme.on('updated', onTheme)
+	window.on('closed', () => nativeTheme.off('updated', onTheme))
 	window.on('resize', layout)
 	window.on('resize', schedulePersist)
 	window.on('move', schedulePersist)

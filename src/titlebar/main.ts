@@ -1,5 +1,6 @@
 import { formatElapsed } from '../shared/elapsed'
-import type { TitlebarState, TranscriptPhase } from '../shared/transcript'
+import { icon } from '../shared/icons'
+import type { TitlebarState, TranscriptStatus } from '../shared/transcript'
 
 type TitlebarApi = {
 	onState: (listener: (state: TitlebarState) => void) => void
@@ -9,76 +10,95 @@ type TitlebarApi = {
 const api = (window as unknown as { untk: TitlebarApi }).untk
 const bar = document.getElementById('bar')!
 const title = document.getElementById('title')!
-const button = document.getElementById('transcript') as HTMLButtonElement
+const button = document.getElementById('call') as HTMLButtonElement
+const tip = document.getElementById('tip')!
 
-const SVG_NS = 'http://www.w3.org/2000/svg'
+const TOOLTIP_DELAY_MS = 400
+const BUSY_LABEL = { stopping: 'Finishing…', summarizing: 'Summarizing…', saving: 'Saving…' }
 
-function cameraIcon() {
-	const svg = document.createElementNS(SVG_NS, 'svg')
-	svg.setAttribute('viewBox', '0 0 24 24')
-	svg.setAttribute('fill', 'none')
-	svg.setAttribute('stroke', 'currentColor')
-	svg.setAttribute('stroke-width', '2')
-	svg.setAttribute('stroke-linecap', 'round')
-	svg.setAttribute('stroke-linejoin', 'round')
-	svg.setAttribute('aria-hidden', 'true')
-	const lens = document.createElementNS(SVG_NS, 'path')
-	lens.setAttribute(
-		'd',
-		'm16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5',
-	)
-	const body = document.createElementNS(SVG_NS, 'rect')
-	body.setAttribute('x', '2')
-	body.setAttribute('y', '6')
-	body.setAttribute('width', '14')
-	body.setAttribute('height', '12')
-	body.setAttribute('rx', '2')
-	svg.append(lens, body)
-	return svg
+let status: TranscriptStatus | null = null
+let ticker: ReturnType<typeof setInterval> | undefined
+let tipTimer: ReturnType<typeof setTimeout> | undefined
+
+function span(className: string, ...children: (Node | string)[]) {
+	const node = document.createElement('span')
+	node.className = className
+	node.append(...children)
+	return node
 }
 
-function label(text: string) {
-	const span = document.createElement('span')
-	span.textContent = text
-	return span
+function tooltipText() {
+	if (!status) return ''
+	if (status.phase.state === 'recording') return 'Stop Transcribing'
+	if (status.phase.state === 'idle') return 'Call Transcript'
+	return ''
 }
 
-let phase: TranscriptPhase | null = null
-let timer: ReturnType<typeof setInterval> | undefined
-
-function renderButton() {
-	clearInterval(timer)
-	button.hidden = !phase
-	if (!phase) return
-	button.dataset.state = phase.state
-	button.disabled = phase.state === 'saving'
+function render() {
+	clearInterval(ticker)
+	button.hidden = !status
+	if (!status) return
+	const { phase, setupOpen } = status
+	button.className = ''
+	button.removeAttribute('aria-busy')
+	button.setAttribute('aria-expanded', String(setupOpen))
+	button.disabled = false
 	if (phase.state === 'recording') {
-		const startedAt = phase.startedAt
-		const time = label('')
-		const tick = () => (time.textContent = formatElapsed(Date.now() - startedAt))
-		const dot = document.createElement('span')
-		dot.className = 'dot'
-		button.replaceChildren(dot, time)
-		button.title = 'Stop transcribing'
+		button.className = 'rec'
+		const time = span('')
+		const tick = () => {
+			const elapsed = formatElapsed(Date.now() - phase.startedAt)
+			time.textContent = elapsed
+			const minutes = elapsed.replace(/:\d\d$/, ':00')
+			button.setAttribute('aria-label', `Stop Transcribing, recording for ${minutes}`)
+		}
+		button.replaceChildren(
+			span('when-rest', span('rec-dot'), time),
+			span('when-hover', icon('stop', 12), 'Stop'),
+		)
 		tick()
-		timer = setInterval(tick, 1000)
-	} else if (phase.state === 'saving') {
-		button.replaceChildren(cameraIcon(), label('Saving…'))
-		button.title = 'Saving the transcript'
+		ticker = setInterval(tick, 1000)
+	} else if (phase.state === 'idle') {
+		button.className = setupOpen ? 'open' : ''
+		button.setAttribute('aria-label', 'Call Transcript')
+		button.replaceChildren(icon('video', 16))
+	} else if (phase.state === 'saved') {
+		button.className = 'done'
+		button.setAttribute('aria-label', 'Saved')
+		button.replaceChildren(icon('check', 14), span('', 'Saved'))
 	} else {
-		button.replaceChildren(cameraIcon(), label('Call Transcript'))
-		button.title = 'Transcribe a call'
+		button.className = 'busy'
+		button.setAttribute('aria-busy', 'true')
+		button.setAttribute('aria-label', BUSY_LABEL[phase.state])
+		button.replaceChildren(icon('spinner', 14, 'spin'), span('', BUSY_LABEL[phase.state]))
 	}
+	if (!tip.hidden) tip.textContent = tooltipText()
 }
 
-button.addEventListener('click', () => api.toggleTranscript())
+button.addEventListener('click', () => {
+	tip.hidden = true
+	api.toggleTranscript()
+})
+button.addEventListener('mouseenter', () => {
+	clearTimeout(tipTimer)
+	tipTimer = setTimeout(() => {
+		const text = tooltipText()
+		if (!text || status?.setupOpen) return
+		tip.textContent = text
+		tip.hidden = false
+	}, TOOLTIP_DELAY_MS)
+})
+button.addEventListener('mouseleave', () => {
+	clearTimeout(tipTimer)
+	tip.hidden = true
+})
 
 api.onState((state) => {
 	title.textContent = state.title
 	bar.classList.toggle('fullscreen', state.fullscreen)
-	const next = state.transcript
-	if (JSON.stringify(next) !== JSON.stringify(phase)) {
-		phase = next
-		renderButton()
+	bar.classList.toggle('inactive', !state.focused)
+	if (JSON.stringify(state.transcript) !== JSON.stringify(status)) {
+		status = state.transcript
+		render()
 	}
 })

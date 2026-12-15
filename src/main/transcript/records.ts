@@ -69,3 +69,20 @@ export async function pendingRecords(): Promise<TranscriptRecord[]> {
 	}
 	return records
 }
+
+const settingsPath = () => join(app.getPath('userData'), 'call-transcript.json')
+
+export async function loadTarget(): Promise<SaveTarget | null> {
+	try {
+		const { target } = JSON.parse(await readFile(settingsPath(), 'utf8')) as { target?: SaveTarget }
+		return target && typeof target.parentTitle === 'string' ? target : null
+	} catch {
+		return null
+	}
+}
+
+export async function saveTarget(target: SaveTarget) {
+	const folder: SaveTarget = { ...target }
+	delete folder.newDocumentTitle
+	await writeFile(settingsPath(), JSON.stringify({ target: folder }))
+}

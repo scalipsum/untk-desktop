@@ -1,4 +1,9 @@
-type NoticeView = { key: string; title: string; actionLabel: string }
+type NoticeView = {
+	key: string
+	title: string
+	tone: 'info' | 'progress' | 'success' | 'warning' | 'error'
+	actionLabel: string | null
+}
 
 type OverlayApi = {
 	onNotices: (listener: (notices: NoticeView[]) => void) => void
@@ -20,12 +25,20 @@ function render(notices: NoticeView[]) {
 	root.replaceChildren(
 		...notices.map((notice) => {
 			const toast = element('div', 'toast')
-			const action = element('button', 'action', notice.actionLabel)
-			const close = element('button', 'close', '×')
-			close.setAttribute('aria-label', 'Dismiss')
-			action.addEventListener('click', () => api.act(notice.key))
-			close.addEventListener('click', () => api.dismiss(notice.key))
-			toast.append(element('span', 'dot'), element('span', 'title', notice.title), action, close)
+			toast.setAttribute('role', notice.tone === 'error' ? 'alert' : 'status')
+			const marker = element('span', notice.tone === 'progress' ? 'spinner' : `dot ${notice.tone}`)
+			toast.append(marker, element('span', 'title', notice.title))
+			if (notice.actionLabel) {
+				const action = element('button', 'action', notice.actionLabel)
+				action.addEventListener('click', () => api.act(notice.key))
+				toast.append(action)
+			}
+			if (notice.tone !== 'progress') {
+				const close = element('button', 'close', '×')
+				close.setAttribute('aria-label', 'Dismiss')
+				close.addEventListener('click', () => api.dismiss(notice.key))
+				toast.append(close)
+			}
 			return toast
 		}),
 	)

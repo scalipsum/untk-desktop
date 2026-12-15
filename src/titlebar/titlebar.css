@@ -1,0 +1,170 @@
+html,
+body {
+	margin: 0;
+	height: 100%;
+	overflow: hidden;
+	background: var(--sidebar);
+	color: var(--foreground);
+	font: 13px/16px var(--font-system);
+	user-select: none;
+	cursor: default;
+}
+#bar {
+	display: grid;
+	grid-template-columns: 78px minmax(0, 1fr) minmax(78px, auto);
+	align-items: center;
+	height: 100%;
+	box-sizing: border-box;
+	border-bottom: 1px solid var(--sidebar-border);
+	-webkit-app-region: drag;
+}
+#bar.fullscreen {
+	grid-template-columns: 10px minmax(0, 1fr) minmax(78px, auto);
+}
+#bar.inactive > * {
+	opacity: 0.55;
+}
+#title {
+	min-width: 0;
+	padding: 0 12px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	text-align: center;
+	font-weight: 600;
+}
+#right {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	padding-right: 10px;
+}
+#call {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	height: 28px;
+	min-width: 28px;
+	padding: 0;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--muted-foreground);
+	font: 500 12px/16px var(--font-system);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	-webkit-app-region: no-drag;
+}
+#call[hidden] {
+	display: none;
+}
+#call:hover,
+#call.open {
+	background: var(--accent);
+	color: var(--foreground);
+}
+#call:active {
+	background: var(--accent-press);
+}
+#call:focus-visible {
+	outline: 2px solid var(--ring);
+	outline-offset: 1px;
+}
+#call.rec,
+#call.busy,
+#call.done {
+	height: 24px;
+	min-width: 76px;
+	padding: 0 10px 0 8px;
+	justify-content: flex-start;
+}
+#call.rec {
+	background: var(--call-live-bg);
+	color: var(--call-live);
+}
+#call.rec:hover {
+	background: var(--call-live-bg-hover);
+}
+#call.busy {
+	background: var(--accent);
+	color: var(--muted-foreground);
+	pointer-events: none;
+}
+#call.done {
+	background: var(--accent);
+	color: var(--foreground);
+	pointer-events: none;
+}
+#call.done svg {
+	color: var(--call-ok);
+}
+.when-rest,
+.when-hover {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+.when-hover {
+	display: none;
+}
+#call.rec:hover .when-rest {
+	display: none;
+}
+#call.rec:hover .when-hover {
+	display: inline-flex;
+}
+.rec-dot {
+	width: 8px;
+	height: 8px;
+	margin: 0 2px;
+	border-radius: 50%;
+	background: var(--destructive-solid);
+	animation: pulse 1.2s ease-in-out infinite;
+}
+svg.i {
+	flex: none;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.spin {
+	animation: spin 0.8s linear infinite;
+}
+#tip {
+	position: absolute;
+	right: calc(100% - 2px);
+	top: 50%;
+	transform: translateY(-50%);
+	height: 22px;
+	padding: 0 8px;
+	border-radius: 6px;
+	background: var(--tooltip);
+	color: var(--tooltip-foreground);
+	font: 500 12px/22px var(--font-system);
+	white-space: nowrap;
+	box-shadow: var(--elevation-popover);
+	pointer-events: none;
+}
+#tip[hidden] {
+	display: none;
+}
+@keyframes spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+@keyframes pulse {
+	50% {
+		opacity: 0.35;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.spin,
+	.rec-dot {
+		animation: none;
+	}
+}
