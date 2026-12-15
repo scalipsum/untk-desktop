@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
+import { docsAuthStub } from './docs-auth-stub'
 
 const MCP = 'https://docs.example.test/mcp'
 const tokenCalls: { rejected?: string }[] = []
 let currentToken = 'token-1'
 
 mock.module('../../src/main/transcript/docs-auth', () => ({
+	...docsAuthStub,
 	mcpUrl: () => MCP,
 	getAccessToken: async (options: { rejected?: string } = {}) => {
 		tokenCalls.push(options)

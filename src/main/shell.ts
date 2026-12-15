@@ -1,9 +1,12 @@
-import { BaseWindow, WebContentsView, session, shell as electronShell } from 'electron'
+import { BaseWindow, WebContentsView, nativeTheme, session, shell as electronShell } from 'electron'
 import { APPS, START_APP, appById, appForUrl, type AppId } from './apps'
 import { handleDownloads } from './downloads'
 import { loadWindowState, saveWindowState } from './window-state'
 
 export const PARTITION = 'persist:untk'
+export const TITLEBAR_HEIGHT = process.platform === 'darwin' ? 38 : 0
+
+export const shellBackground = () => (nativeTheme.shouldUseDarkColors ? '#202020' : '#f9f8f7')
 const BACKGROUND_LOAD_DELAY_MS = 1500
 const SAVE_STATE_DELAY_MS = 500
 const IDENTITY_PROVIDER_HOSTS = [
@@ -20,7 +23,9 @@ export type Shell = {
 	activeView: () => WebContentsView
 	show: (id: AppId, url?: string) => void
 	reload: (id: AppId) => void
+	title: () => string
 	onResize: (listener: () => void) => void
+	onTitle: (listener: (title: string) => void) => void
 }
 
 export function createShell(): Shell {
@@ -35,8 +40,10 @@ export function createShell(): Shell {
 		minWidth: 360,
 		minHeight: 500,
 		title: 'UNTK Labs',
-		backgroundColor: '#1c1c1c',
-		titleBarStyle: 'default',
+		backgroundColor: shellBackground(),
+		...(TITLEBAR_HEIGHT
+			? { titleBarStyle: 'hidden' as const, trafficLightPosition: { x: 14, y: 12 } }
+			: { titleBarStyle: 'default' as const }),
 		show: false,
 	})
 	const ses = session.fromPartition(PARTITION)
@@ -48,6 +55,7 @@ export function createShell(): Shell {
 	const views = new Map<AppId, WebContentsView>()
 	const loaded = new Set<AppId>()
 	const resizeListeners: Array<() => void> = []
+	const titleListeners: Array<(title: string) => void> = []
 	let active: AppId = startApp
 
 	let saveTimer: ReturnType<typeof setTimeout> | undefined
@@ -64,15 +72,24 @@ export function createShell(): Shell {
 		saveTimer = setTimeout(persist, SAVE_STATE_DELAY_MS)
 	}
 
+	const currentTitle = () => views.get(active)?.webContents.getTitle() || appById(active).name
+
 	const syncTitle = () => {
-		const view = views.get(active)
-		if (!view || window.isDestroyed()) return
-		window.setTitle(view.webContents.getTitle() || appById(active).name)
+		if (window.isDestroyed()) return
+		const title = currentTitle()
+		window.setTitle(title)
+		for (const listener of titleListeners) listener(title)
 	}
 
 	const layout = () => {
 		const { width, height } = window.getContentBounds()
-		for (const view of views.values()) view.setBounds({ x: 0, y: 0, width, height })
+		const bounds = {
+			x: 0,
+			y: TITLEBAR_HEIGHT,
+			width,
+			height: Math.max(0, height - TITLEBAR_HEIGHT),
+		}
+		for (const view of views.values()) view.setBounds(bounds)
 		for (const listener of resizeListeners) listener()
 	}
 
@@ -151,6 +168,9 @@ export function createShell(): Shell {
 		})
 	}
 
+	const onTheme = () => window.setBackgroundColor(shellBackground())
+	nativeTheme.on('updated', onTheme)
+	window.on('closed', () => nativeTheme.off('updated', onTheme))
 	window.on('resize', layout)
 	window.on('resize', schedulePersist)
 	window.on('move', schedulePersist)
@@ -185,7 +205,9 @@ export function createShell(): Shell {
 		activeView: () => views.get(active)!,
 		show,
 		reload: (id) => views.get(id)?.webContents.reload(),
+		title: currentTitle,
 		onResize: (listener) => resizeListeners.push(listener),
+		onTitle: (listener) => titleListeners.push(listener),
 	}
 }
 

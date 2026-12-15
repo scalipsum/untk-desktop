@@ -1,8 +1,12 @@
+export type NoticeTone = 'info' | 'progress' | 'success' | 'warning' | 'error'
+
 export type Notice = {
 	key: string
 	title: string
-	actionLabel: string
-	onAction: () => void
+	tone?: NoticeTone
+	actionLabel?: string
+	onAction?: () => void
+	timeoutMs?: number
 }
 
 export type Notifier = {
