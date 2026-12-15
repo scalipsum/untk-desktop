@@ -1,4 +1,5 @@
 import { app } from 'electron'
+import { log } from '../log'
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
@@ -213,10 +214,8 @@ export class TranscriberHelper {
 				}
 				this.dispatch(event)
 			})
-			createInterface({ input: child.stderr }).on('line', (line) =>
-				console.info('[transcriber]', line),
-			)
-			child.stdin.on('error', (error) => console.warn('[transcriber] stdin', error.message))
+			createInterface({ input: child.stderr }).on('line', (line) => log.info('[transcriber]', line))
+			child.stdin.on('error', (error) => log.warn('[transcriber] stdin', error.message))
 			child.on('error', (error) => {
 				clearTimeout(timer)
 				if (child.pid === undefined) {
@@ -238,7 +237,7 @@ export class TranscriberHelper {
 					this.pending.delete(id)
 				}
 				if (!expected) {
-					console.warn('[transcriber] exited unexpectedly', code ?? signal)
+					log.warn('[transcriber] exited unexpectedly', code ?? signal)
 					for (const listener of this.crashListeners) listener()
 				}
 			})

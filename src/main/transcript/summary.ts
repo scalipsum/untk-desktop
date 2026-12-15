@@ -1,4 +1,5 @@
 import { formatTimestamp, mergeTurns, type Segment } from './document'
+import { log } from '../log'
 
 export type SummaryInput = { between: string[]; segments: Segment[] }
 
@@ -119,7 +120,7 @@ export async function summarize(input: SummaryInput): Promise<string[]> {
 		})
 		if (!response.ok) {
 			const detail = (await response.text().catch(() => '')).slice(0, 300)
-			console.warn('[transcript] summary request failed', response.status, detail)
+			log.warn('[transcript] summary request failed', response.status, detail)
 			return []
 		}
 		const body = (await response.json()) as MessagesResponse
@@ -130,7 +131,7 @@ export async function summarize(input: SummaryInput): Promise<string[]> {
 			.join('\n')
 		return parseBullets(text)
 	} catch (error) {
-		console.warn('[transcript] summary failed', error)
+		log.warn('[transcript] summary failed', error)
 		return []
 	}
 }

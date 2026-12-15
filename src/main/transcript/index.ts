@@ -1,4 +1,5 @@
 import { app, shell as electronShell, powerMonitor } from 'electron'
+import { log } from '../log'
 import { execFileSync } from 'node:child_process'
 import { userInfo } from 'node:os'
 import type {
@@ -35,7 +36,7 @@ import {
 	type TranscriptRecord,
 } from './records'
 import { summarize } from './summary'
-import { createCallTray } from './tray'
+import { createCallTray, type TrayState } from './tray'
 
 export type Transcript = {
 	status: () => TranscriptStatus
@@ -61,6 +62,14 @@ const SILENCE_CHECK_MS = 30_000
 const LOST_SOURCE_CODES = new Set(['device_not_found', 'system_tap_failed', 'capture_failed'])
 
 const noop = () => undefined
+
+const guard = (label: string, task: () => void) => {
+	try {
+		task()
+	} catch (error) {
+		log.error(`[transcript] ${label} failed`, error)
+	}
+}
 
 const toFolderNode = (node: {
 	id: string
@@ -109,7 +118,7 @@ export function createTranscript(options: {
 
 	const status = (): TranscriptStatus => ({ phase, setupOpen: !!popup })
 	const emit = () => {
-		for (const listener of listeners) listener(status())
+		for (const listener of listeners) guard('status listener', () => listener(status()))
 	}
 	const setPhase = (next: TranscriptPhase) => {
 		clearTimeout(savedTimer)
@@ -135,7 +144,7 @@ export function createTranscript(options: {
 
 	const stopSession = async () => {
 		await helper.request({ cmd: 'stop' }, STOP_TIMEOUT_MS).catch((error) => {
-			console.warn('[transcript] stop failed', error)
+			log.warn('[transcript] stop failed', error)
 		})
 	}
 
@@ -165,13 +174,14 @@ export function createTranscript(options: {
 
 	let finish: (requested: boolean) => Promise<void> = async () => undefined
 
-	const setTray = createCallTray(
+	const callTray = createCallTray(
 		() => void finish(true),
 		() => void showShell(),
 	)
+	const setTray = (next: TrayState) => guard('tray', () => callTray(next))
 
 	const fail = (record: TranscriptRecord, error: unknown, withPhases: boolean) => {
-		console.error('[transcript] save failed', error)
+		log.error('[transcript] save failed', error)
 		if (withPhases) setPhase({ state: 'idle' })
 		setTray({ state: 'none' })
 		if (error instanceof DocsAuthError)
@@ -315,6 +325,11 @@ export function createTranscript(options: {
 				)
 				break
 			case 'error':
+				log.warn('[transcriber] error', {
+					code: event.code,
+					source: event.source ?? null,
+					fatal: !!event.fatal,
+				})
 				if (event.source) popup?.issue({ source: event.source, code: event.code })
 				if (
 					phase.state === 'recording' &&
@@ -347,7 +362,7 @@ export function createTranscript(options: {
 		else if (popup)
 			setTimeout(() => {
 				if (popup && !monitoring)
-					monitor(monitoredMic).catch((error) => console.warn('[transcript] restart', error))
+					monitor(monitoredMic).catch((error) => log.warn('[transcript] restart', error))
 			}, CRASH_RESTART_DELAY_MS)
 	})
 
@@ -390,7 +405,7 @@ export function createTranscript(options: {
 					(error.code === 'cancelled' || error.code === 'denied')
 				)
 					return error.code
-				console.warn('[transcript] sign-in failed', error)
+				log.warn('[transcript] sign-in failed', error)
 				return 'failed'
 			}
 		},
@@ -451,13 +466,16 @@ export function createTranscript(options: {
 						})
 					const record: TranscriptRecord = { id, between, target, startedAt: started.startedAt }
 					await rememberNames(between).catch(noop)
-					await writeRecord(record)
+					await writeRecord(record).catch(async (error) => {
+						await stopSession()
+						throw error
+					})
 					recording = record
 					const startedAt = Date.parse(started.startedAt)
 					setPhase({ state: 'recording', startedAt })
 					setTray({ state: 'recording', startedAt, destination: destination(target) })
 					startSilenceGuard()
-					popup?.window.close()
+					guard('popup close', () => popup?.window.close())
 					if (stoppedWhileStarting) await finish(false)
 				} finally {
 					starting = false
