@@ -39,21 +39,46 @@ enum SpeechSupport {
 			return
 		}
 		Output.emit("assets", ["locale": localeID, "state": "downloading", "progress": 0.0])
-		let progress = request.progress
-		let ticker = Task {
-			while !Task.isCancelled {
-				try? await Task.sleep(nanoseconds: 500_000_000)
-				Output.emit("assets", ["locale": localeID, "state": "downloading", "progress": Output.number(progress.fractionCompleted)])
+		let outcome = DownloadOutcome()
+		Task.detached {
+			do {
+				try await request.downloadAndInstall()
+				outcome.set(nil)
+			} catch {
+				outcome.set(error)
 			}
 		}
-		defer { ticker.cancel() }
-		do {
-			try await request.downloadAndInstall()
-		} catch {
-			throw HelperError(code: "assets_failed", message: "Speech model download failed: \(error.localizedDescription)")
+		while true {
+			if let result = outcome.get() {
+				if let error = result {
+					throw HelperError(code: "assets_failed", message: "Speech model download failed: \(error.localizedDescription)")
+				}
+				break
+			}
+			try Task.checkCancellation()
+			try? await Task.sleep(nanoseconds: 500_000_000)
+			if outcome.get() == nil {
+				Output.emit("assets", ["locale": localeID, "state": "downloading", "progress": Output.number(request.progress.fractionCompleted)])
+			}
 		}
-		ticker.cancel()
 		Output.emit("assets", ["locale": localeID, "state": "installed", "progress": 1.0])
+	}
+}
+
+final class DownloadOutcome: @unchecked Sendable {
+	private let lock = NSLock()
+	private var outcome: (any Error)??
+
+	func set(_ error: (any Error)?) {
+		lock.lock()
+		outcome = .some(error)
+		lock.unlock()
+	}
+
+	func get() -> (any Error)?? {
+		lock.lock()
+		defer { lock.unlock() }
+		return outcome
 	}
 }
 

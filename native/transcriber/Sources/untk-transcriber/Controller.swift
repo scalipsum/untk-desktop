@@ -80,6 +80,7 @@ actor Controller {
 			do {
 				try await next.start(id: id)
 			} catch {
+				guard !next.isCancelled else { return }
 				let failure = error as? HelperError ?? HelperError(code: "start_failed", message: "\(error)")
 				Output.error(failure.code, failure.message, fatal: true, id: id, source: failure.source)
 				await self.stop(id: nil, reason: "error", matching: next)
@@ -98,7 +99,10 @@ actor Controller {
 		current.cancel()
 		let pending = startTask
 		startTask = nil
-		if matching == nil { await pending?.value }
+		if matching == nil {
+			pending?.cancel()
+			await pending?.value
+		}
 		await current.stop()
 		Output.emit("stopped", ["id": id, "mode": current.mode.rawValue, "transcriptPath": current.transcriptPath, "reason": reason])
 	}

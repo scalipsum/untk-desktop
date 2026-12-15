@@ -28,7 +28,7 @@ final class Session {
 		self.localeID = localeID
 	}
 
-	private var isCancelled: Bool {
+	var isCancelled: Bool {
 		lock.lock()
 		defer { lock.unlock() }
 		return cancelled

@@ -7,7 +7,7 @@ final class TranscriptWriter {
 
 	init(path: String) throws {
 		guard path.hasPrefix("/") else { throw HelperError(code: "invalid_output_path", message: "outputPath must be an absolute path") }
-		let url = URL(fileURLWithPath: path).standardizedFileURL
+		let url = URL(fileURLWithPath: path)
 		do {
 			try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
 			if !FileManager.default.fileExists(atPath: url.path) {
