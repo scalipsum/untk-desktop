@@ -97,6 +97,16 @@ type Pending = {
 	resolve: (event: HelperEvent) => void
 	reject: (error: Error) => void
 	timer?: ReturnType<typeof setTimeout>
+	arm?: () => void
+}
+
+export type CommandTimeouts = Partial<Record<HelperCommand['cmd'], number>>
+
+export const DEFAULT_TIMEOUTS: CommandTimeouts = {
+	start: 30_000,
+	'levels-only': 30_000,
+	prepare: 120_000,
+	'request-permissions': 180_000,
 }
 
 const READY_TIMEOUT_MS = 10_000
@@ -116,6 +126,11 @@ export class TranscriberHelper {
 	private stopping = false
 	private eventListeners = new Set<(event: HelperEvent) => void>()
 	private crashListeners = new Set<() => void>()
+	private timeouts: CommandTimeouts
+
+	constructor(timeouts: CommandTimeouts = {}) {
+		this.timeouts = { ...DEFAULT_TIMEOUTS, ...timeouts }
+	}
 
 	get running() {
 		return !!this.child
@@ -141,11 +156,22 @@ export class TranscriberHelper {
 				resolve: resolve as (event: HelperEvent) => void,
 				reject,
 			}
-			if (timeoutMs)
-				entry.timer = setTimeout(() => {
-					this.pending.delete(id)
-					reject(new HelperError('timeout', `${command.cmd} timed out`))
-				}, timeoutMs)
+			const limit = timeoutMs ?? this.timeouts[command.cmd]
+			if (limit) {
+				entry.arm = () => {
+					clearTimeout(entry.timer)
+					entry.timer = setTimeout(() => {
+						this.pending.delete(id)
+						reject(
+							new HelperError(
+								'timeout',
+								`${command.cmd} got no response for ${Math.round(limit / 1000)}s`,
+							),
+						)
+					}, limit)
+				}
+				entry.arm()
+			}
 			this.pending.set(id, entry)
 			this.write({ ...command, id })
 		})
@@ -237,6 +263,8 @@ export class TranscriberHelper {
 					)
 			}
 		}
+		if (event.type === 'assets')
+			for (const other of this.pending.values()) if (other.cmd === 'prepare') other.arm?.()
 		for (const listener of this.eventListeners) listener(event)
 	}
 

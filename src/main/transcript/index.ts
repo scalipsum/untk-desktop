@@ -96,6 +96,8 @@ export function createTranscript(options: {
 	let popup: Popup | undefined
 	let recording: TranscriptRecord | undefined
 	let monitoring = false
+	let starting = false
+	let stoppedWhileStarting = false
 	let monitoredMic: string | null = null
 	let quitting = false
 	let lastBlurClose = 0
@@ -330,7 +332,10 @@ export function createTranscript(options: {
 				break
 			case 'stopped':
 				if (event.mode === 'levels') monitoring = false
-				if (event.mode === 'record' && event.reason !== 'requested' && !quitting) void finish(false)
+				if (event.mode === 'record' && event.reason !== 'requested' && !quitting) {
+					if (starting) stoppedWhileStarting = true
+					else void finish(false)
+				}
 				break
 		}
 	})
@@ -431,20 +436,32 @@ export function createTranscript(options: {
 					await stopSession()
 				}
 				const id = newRecordId()
-				const started = await helper.request({
-					cmd: 'start',
-					micDeviceId,
-					outputPath: segmentsPath(id),
-				})
-				const record: TranscriptRecord = { id, between, target, startedAt: started.startedAt }
-				await rememberNames(between).catch(noop)
-				await writeRecord(record)
-				recording = record
-				const startedAt = Date.parse(started.startedAt)
-				setPhase({ state: 'recording', startedAt })
-				setTray({ state: 'recording', startedAt, destination: destination(target) })
-				startSilenceGuard()
-				popup?.window.close()
+				starting = true
+				stoppedWhileStarting = false
+				try {
+					const started = await helper
+						.request({
+							cmd: 'start',
+							micDeviceId,
+							outputPath: segmentsPath(id),
+						})
+						.catch(async (error) => {
+							if (error instanceof HelperError && error.code === 'timeout') await stopSession()
+							throw error
+						})
+					const record: TranscriptRecord = { id, between, target, startedAt: started.startedAt }
+					await rememberNames(between).catch(noop)
+					await writeRecord(record)
+					recording = record
+					const startedAt = Date.parse(started.startedAt)
+					setPhase({ state: 'recording', startedAt })
+					setTray({ state: 'recording', startedAt, destination: destination(target) })
+					startSilenceGuard()
+					popup?.window.close()
+					if (stoppedWhileStarting) await finish(false)
+				} finally {
+					starting = false
+				}
 			}),
 		rememberTarget: (target) => saveTarget(target),
 	}

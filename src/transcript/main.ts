@@ -43,6 +43,7 @@ const START_ERRORS: Record<string, string> = {
 	assets_failed: 'Could not download the speech model. Connect to the internet and try again.',
 	invalid_output_path: 'Could not write the transcript on this Mac. Check your disk space.',
 	write_failed: 'Could not write the transcript on this Mac. Check your disk space.',
+	timeout: 'The recorder did not respond. Try again.',
 }
 const START_ERROR_DEFAULT =
 	'Could not start recording. Check your microphone and system audio, then try again.'
