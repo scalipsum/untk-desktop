@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Title strip | Call Transcript design</title>
+		<link rel="stylesheet" href="tokens.css" />
+		<link rel="stylesheet" href="mock.css" />
+		<script>
+			;(function () {
+				var q = location.search
+				var h = document.documentElement
+				if (q.indexOf('light') < 0) h.classList.add('dark')
+				window.addEventListener('DOMContentLoaded', function () {
+					var b = document.getElementById('theme')
+					if (!b) return
+					var sync = function () {
+						b.textContent = h.classList.contains('dark') ? 'Switch to light' : 'Switch to dark'
+					}
+					sync()
+					b.addEventListener('click', function () {
+						h.classList.toggle('dark')
+						sync()
+					})
+				})
+			})()
+		</script>
+	</head>
+	<body>
+		<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+			<symbol id="i-video" viewBox="0 0 24 24">
+				<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" />
+				<rect x="2" y="6" width="14" height="12" rx="2" />
+			</symbol>
+			<symbol id="i-mic" viewBox="0 0 24 24">
+				<path d="M12 19v3" />
+				<path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+				<rect x="9" y="2" width="6" height="13" rx="3" />
+			</symbol>
+			<symbol id="i-volume" viewBox="0 0 24 24">
+				<path
+					d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"
+				/>
+				<path d="M16 9a5 5 0 0 1 0 6" />
+				<path d="M19.364 18.364a9 9 0 0 0 0-12.728" />
+			</symbol>
+			<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+			<symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+			<symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+			<symbol id="i-chev-d" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+			<symbol id="i-folder" viewBox="0 0 24 24">
+				<path
+					d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+				/>
+			</symbol>
+			<symbol id="i-doc" viewBox="0 0 24 24">
+				<path
+					d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+				/>
+				<path d="M14 2v5a1 1 0 0 0 1 1h5" />
+				<path d="M10 9H8" />
+				<path d="M16 13H8" />
+				<path d="M16 17H8" />
+			</symbol>
+			<symbol id="i-folder-plus" viewBox="0 0 24 24">
+				<path d="M12 10v6" />
+				<path d="M9 13h6" />
+				<path
+					d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+				/>
+			</symbol>
+			<symbol id="i-doc-plus" viewBox="0 0 24 24">
+				<path
+					d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+				/>
+				<path d="M14 2v5a1 1 0 0 0 1 1h5" />
+				<path d="M9 15h6" />
+				<path d="M12 18v-6" />
+			</symbol>
+			<symbol id="i-x" viewBox="0 0 24 24">
+				<path d="M18 6 6 18" />
+				<path d="m6 6 12 12" />
+			</symbol>
+			<symbol id="i-loader" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></symbol>
+			<symbol id="i-square" viewBox="0 0 24 24">
+				<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" />
+			</symbol>
+			<symbol id="i-headphones" viewBox="0 0 24 24">
+				<path
+					d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"
+				/>
+			</symbol>
+			<symbol id="i-alert" viewBox="0 0 24 24">
+				<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+				<path d="M12 9v4" />
+				<path d="M12 17h.01" />
+			</symbol>
+			<symbol id="i-ext" viewBox="0 0 24 24">
+				<path d="M15 3h6v6" />
+				<path d="M10 14 21 3" />
+				<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+			</symbol>
+			<symbol id="i-bluetooth" viewBox="0 0 24 24"><path d="m7 7 10 10-5 5V2l5 5L7 17" /></symbol>
+		</svg>
+		<div class="toolbar">
+			<a href="index.html">Index</a><button id="theme" type="button"></button>
+		</div>
+
+		<h1>Title strip</h1>
+		<p class="lede">
+			A 38 px strip that replaces the native title bar (macOS only). Each state is shown dark (the
+			default) and light. The strip uses the Docs <code>sidebar</code> surface and
+			<code>sidebar-border</code> line, so it joins the Docs sidebar without a seam. Page content is
+			placeholder bars.
+		</p>
+		<h2>Anatomy</h2>
+
+		<div
+			class="dark"
+			style="background: var(--app); padding: 16px; border-radius: 12px; width: max-content"
+		>
+			<div style="width: 380px; height: 38px; position: relative; zoom: 2">
+				<div class="window" style="width: 380px; position: relative">
+					<div class="strip">
+						<div class="lights"><i></i><i></i><i></i></div>
+						<div class="strip-title">Projects</div>
+						<div class="strip-right">
+							<button class="call-btn" type="button" aria-label="Call Transcript">
+								<svg class="i" aria-hidden="true"><use href="#i-video" /></svg>
+							</button>
+						</div>
+					</div>
+					<div class="page-body" style="display: none">
+						<div class="bar" style="width: 40%"></div>
+						<div class="bar" style="width: 70%"></div>
+						<div class="bar" style="width: 55%"></div>
+					</div>
+				</div>
+				<div
+					style="
+						position: absolute;
+						left: 0;
+						top: 0;
+						width: 78px;
+						height: 38px;
+						outline: 1px dashed #fe9900;
+						outline-offset: -1px;
+					"
+				></div>
+				<div
+					style="
+						position: absolute;
+						right: 10px;
+						top: 5px;
+						width: 28px;
+						height: 28px;
+						outline: 1px dashed #4ea7fc;
+						outline-offset: -1px;
+					"
+				></div>
+				<div
+					style="
+						position: absolute;
+						right: 0;
+						top: 0;
+						width: 10px;
+						height: 38px;
+						outline: 1px dashed #bb87fc;
+						outline-offset: -1px;
+					"
+				></div>
+			</div>
+		</div>
+		<p class="note">
+			Orange: 78 px left inset reserved for the traffic lights. Blue: 28 x 28 button. Purple: 10 px
+			right padding. Strip height 38. Title is centred in the free space and truncates.
+		</p>
+		<h2>States</h2>
+		<div class="grid" style="flex-direction: column; gap: 28px">
+			<div class="case">
+				<div class="tag"><b>1 idle</b> Resting</div>
+				<div style="display: flex; gap: 20px; flex-wrap: wrap">
+					<div class="dark" style="background: var(--app); padding: 16px; border-radius: 12px">
+						<div class="window" style="width: 520px; position: relative">
+							<div class="strip">
+								<div class="lights"><i></i><i></i><i></i></div>
+								<div class="strip-title">Projects</div>
+								<div class="strip-right">
+									<button class="call-btn" type="button" aria-label="Call Transcript">
+										<svg class="i" aria-hidden="true"><use href="#i-video" /></svg>
+									</button>
+								</div>
+							</div>
+							<div class="page-body">
+								<div class="bar" style="width: 40%"></div>
+								<div class="bar" style="width: 70%"></div>
+								<div class="bar" style="width: 55%"></div>
+							</div>
+						</div>
+					</div>
+					<div class="light" style="background: var(--app); padding: 16px; border-radius: 12px">
+						<div class="window" style="width: 520px; position: relative">
+							<div class="strip">
+								<div class="lights"><i></i><i></i><i></i></div>
+								<div class="strip-title">Projects</div>
+								<div class="strip-right">
+									<button class="call-btn" type="button" aria-label="Call Transcript">
+										<svg class="i" aria-hidden="true"><use href="#i-video" /></svg>
+									</button>
+								</div>
+							</div>
+							<div class="page-body">
+								<div class="bar" style="width: 40%"></div>
+								<div class="bar" style="width: 70%"></div>
+								<div class="bar" style="width: 55%"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag"><b>2 hover</b> Pointer over, tooltip after 400 ms</div>
+				<div style="display: flex; gap: 20px; flex-wrap: wrap">
+					<div class="dark" style="background: var(--app); padding: 16px; border-radius: 12px">
+						<div class="window" style="width: 520px; position: relative">
+							<div class="strip">
+								<div class="lights"><i></i><i></i><i></i></div>
+								<div class="strip-title">Projects</div>
+								<div class="strip-right">
+									<span class="tip">Call Transcript</span
+									><button class="call-btn hover" type="button" aria-label="Call Transcript">
+										<svg class="i" aria-hidden="true"><use href="#i-video" /></svg>
+									</button>
+								</div>
+							</div>
+							<div class="page-body">
+								<div class="bar" style="width: 40%"></div>
+								<div class="bar" style="width: 70%"></div>
+								<div class="bar" style="width: 55%"></div>
+							</div>
+						</div>
+					</div>
+					<div class="light" style="background: var(--app); padding: 16px; border-radius: 12px">
+						<div class="window" style="width: 520px; position: relative">
+							<div class="strip">
+								<div class="lights"><i></i><i></i><i></i></div>
+								<div class="strip-title">Projects</div>
+								<div class="strip-right">
+									<span class="tip">Call Transcript</span
+									><button class="call-btn hover" type="button" aria-label="Call Transcript">
+										<svg class="i" aria-hidden="true"><use href="#i-video" /></svg>
+									</button>
+								</div>
+							</div>
+							<div class="page-body">
+								<div class="bar" style="width: 40%"></div>
+								<div class="bar" style="width: 70%"></div>
+								<div class="bar" style="width: 55%"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag"><b>3 pressed</b> Mouse down</div>
+				<div style="display: flex; gap: 20px; flex-wrap: wrap">
+					<div class="dark" style="background: var(--app); padding: 16px; border-radius: 12px">
+						<div class="window" style="width: 520px; position: relative">
+							<div class="strip">
+								<div class="lights"><i></i><i></i><i></i></div>
+								<div class="strip-title">Projects</div>
+								<div class="strip-right">
+									<button class="call-btn pressed" type="button" aria-label="Call Transcript">
+										<svg class="i" aria-hidden="true"><use href="#i-video" /></svg>
+									</button>
+								</div>
+							</div>
+							<div class="page-body">
+								<div class="bar" style="width: 40%"></div>
+								<div class="bar" style="width: 70%"></div>
+								<div class="bar" style="width: 55%"></div>
+							</div>
+						</div>
+					</div>
+					<div class="light" style="background: var(--app); padding: 16px; border-radius: 12px">
+						<div class="window" style="width: 520px; position: relative">
+							<div class="strip">
+								<div class="lights"><i></i><i></i><i></i></div>
+								<div class="strip-title">Projects</div>
+								<div class="strip-right">
+									<button class="call-btn pressed" type="button" aria-label="Call Transcript">
+										<svg class="i" aria-hidden="true"><use href="#i-video" /></svg>
+									</button>
+								</div>
+							</div>
+							<div class="page-body">
+								<div class="bar" style="width: 40%"></div>
+								<div class="bar" style="width: 70%"></div>
+								<div class="bar" style="width: 55%"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag"><b>4 setup-open</b> Setup popup is open (aria-expanded)</div>
+				<div style="display: flex; gap: 20px; flex-wrap: wrap">
+					<div class="dark" style="background: var(--app); padding: 16px; border-radius: 12px">
+						<div class="window" style="width: 520px; position: relative">
+							<div class="strip">
+								<div class="lights"><i></i><i></i><i></i></div>
+								<div class="strip-title">Projects</div>
+								<div class="strip-right">
+									<button class="call-btn open" type="button" aria-label="Call Transcript">
+										<svg class="i" aria-hidden="true"><use href="#i-video" /></svg>
+									</button>
+								</div>
+							</div>
+							<div class="page-body">
+								<div class="bar" style="width: 40%"></div>
+								<div class="bar" style="width: 70%"></div>
+								<div class="bar" style="width: 55%"></div>
+							</div>
+						</div>
+					</div>
+					<div class="light" style="background: var(--app); padding: 16px; border-radius: 12px">
+						<div class="window" style="width: 520px; position: relative">
+							<div class="strip">
+								<div class="lights"><i></i><i></i><i></i></div>
+								<div class="strip-title">Projects</div>
+								<div class="strip-right">
+									<button class="call-btn open" type="button" aria-label="Call Transcript">
+										<svg class="i" aria-hidden="true"><use href="#i-video" /></svg>
+									</button>
+								</div>
+							</div>
+							<div class="page-body">
+								<div class="bar" style="width: 40%"></div>
+								<div class="bar" style="width: 70%"></div>
+								<div class="bar" style="width: 55%"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag"><b>5 focus</b> Keyboard focus ring</div>
+				<div style="display: flex; gap: 20px; flex-wrap: wrap">
+					<div class="dark" style="background: var(--app); padding: 16px; border-radius: 12px">
+						<div class="window" style="width: 520px; position: relative">
+							<div class="strip">
+								<div class="lights"><i></i><i></i><i></i></div>
+								<div class="strip-title">Projects</div>
+								<div class="strip-right">
+									<button class="call-btn focus" type="button" aria-label="Call Transcript">
+										<svg class="i" aria-hidden="true"><use href="#i-video" /></svg>
+									</button>
+								</div>
+							</div>
+							<div class="page-body">
+								<div class="bar" style="width: 40%"></div>
+								<div class="bar" style="width: 70%"></div>
+								<div class="bar" style="width: 55%"></div>
+							</div>
+						</div>
+					</div>
+					<div class="light" style="background: var(--app); padding: 16px; border-radius: 12px">
+						<div class="window" style="width: 520px; position: relative">
+							<div class="strip">
+								<div class="lights"><i></i><i></i><i></i></div>
+								<div class="strip-title">Projects</div>
+								<div class="strip-right">
+									<button class="call-btn focus" type="button" aria-label="Call Transcript">
+										<svg class="i" aria-hidden="true"><use href="#i-video" /></svg>
+									</button>
+								</div>
+							</div>
+							<div class="page-body">
+								<div class="bar" style="width: 40%"></div>
+								<div class="bar" style="width: 70%"></div>
+								<div class="bar" style="width: 55%"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag"><b>6 recording</b> Pulsing dot and elapsed time</div>
+				<div style="display: flex; gap: 20px; flex-wrap: wrap">
+					<div class="dark" style="background: var(--app); padding: 16px; border-radius: 12px">
+						<div class="window" style="width: 520px; position: relative">
+							<div class="strip">
+								<div class="lights"><i></i><i></i><i></i></div>
+								<div class="strip-title">Projects</div>
+								<div class="strip-right">
+									<button
+										class="call-btn rec"
+										type="button"
+										aria-label="Stop Transcribing, recording for 12:07"
+									>
+										<span class="when-rest"><i class="rec-dot"></i>12:07</span
+										><span class="when-hover"
+											><svg class="i s12" aria-hidden="true"><use href="#i-square" /></svg
+											>Stop</span
+										>
+									</button>
+								</div>
+							</div>
+							<div class="page-body">
+								<div class="bar" style="width: 40%"></div>
+								<div class="bar" style="width: 70%"></div>
+								<div class="bar" style="width: 55%"></div>
+							</div>
+						</div>
+					</div>
+					<div class="light" style="background: var(--app); padding: 16px; border-radius: 12px">
+						<div class="window" style="width: 520px; position: relative">
+							<div class="strip">
+								<div class="lights"><i></i><i></i><i></i></div>
+								<div class="strip-title">Projects</div>
+								<div class="strip-right">
+									<button
+										class="call-btn rec"
+										type="button"
+										aria-label="Stop Transcribing, recording for 12:07"
+									>
+										<span class="when-rest"><i class="rec-dot"></i>12:07</span
+										><span class="when-hover"
+											><svg class="i s12" aria-hidden="true"><use href="#i-square" /></svg
+											>Stop</span
+										>
+									</button>
+								</div>
+							</div>
+							<div class="page-body">
+								<div class="bar" style="width: 40%"></div>
+								<div class="bar" style="width: 70%"></div>
+								<div class="bar" style="width: 55%"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag"><b>7 recording-hover</b> Swaps to Stop, tooltip</div>
+				<div style="display: flex; gap: 20px; flex-wrap: wrap">
+					<div class="dark" style="background: var(--app); padding: 16px; border-radius: 12px">
+						<div class="window" style="width: 520px; position: relative">
+							<div class="strip">
+								<div class="lights"><i></i><i></i><i></i></div>
+								<div class="strip-title">Projects</div>
+								<div class="strip-right">
+									<span class="tip wide-right">Stop Transcribing</span
+									><button
+										class="call-btn rec hover"
+										type="button"
+										aria-label="Stop Transcribing, recording for 12:07"
+									>
+										<span class="when-rest"><i class="rec-dot"></i>12:07</span
+										><span class="when-hover"
+											><svg class="i s12" aria-hidden="true"><use href="#i-square" /></svg
+											>Stop</span
+										>
+									</button>
+								</div>
+							</div>
+							<div class="page-body">
+								<div class="bar" style="width: 40%"></div>
+								<div class="bar" style="width: 70%"></div>
+								<div class="bar" style="width: 55%"></div>
+							</div>
+						</div>
+					</div>
+					<div class="light" style="background: var(--app); padding: 16px; border-radius: 12px">
+						<div class="window" style="width: 520px; position: relative">
+							<div class="strip">
+								<div class="lights"><i></i><i></i><i></i></div>
+								<div class="strip-title">Projects</div>
+								<div class="strip-right">
+									<span class="tip wide-right">Stop Transcribing</span
+									><button
+										class="call-btn rec hover"
+										type="button"
+										aria-label="Stop Transcribing, recording for 12:07"
+									>
+										<span class="when-rest"><i class="rec-dot"></i>12:07</span
+										><span class="when-hover"
+											><svg class="i s12" aria-hidden="true"><use href="#i-square" /></svg
+											>Stop</span
+										>
+									</button>
+								</div>
+							</div>
+							<div class="page-body">
+								<div class="bar" style="width: 40%"></div>
+								<div class="bar" style="width: 70%"></div>
+								<div class="bar" style="width: 55%"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag">
+					<b>8 finishing</b> Stop pressed, helper finalising (usually under 1 s)
+				</div>
+				<div style="display: flex; gap: 20px; flex-wrap: wrap">
+					<div class="dark" style="background: var(--app); padding: 16px; border-radius: 12px">
+						<div class="window" style="width: 520px; position: relative">
+							<div class="strip">
+								<div class="lights"><i></i><i></i><i></i></div>
+								<div class="strip-title">Projects</div>
+								<div class="strip-right">
+									<button
+										class="call-btn busy"
+										type="button"
+										aria-busy="true"
+										aria-label="Finishing…"
+									>
+										<svg class="i s14 spin" aria-hidden="true"><use href="#i-loader" /></svg
+										>Finishing…
+									</button>
+								</div>
+							</div>
+							<div class="page-body">
+								<div class="bar" style="width: 40%"></div>
+								<div class="bar" style="width: 70%"></div>
+								<div class="bar" style="width: 55%"></div>
+							</div>
+						</div>
+					</div>
+					<div class="light" style="background: var(--app); padding: 16px; border-radius: 12px">
+						<div class="window" style="width: 520px; position: relative">
+							<div class="strip">
+								<div class="lights"><i></i><i></i><i></i></div>
+								<div class="strip-title">Projects</div>
+								<div class="strip-right">
+									<button
+										class="call-btn busy"
+										type="button"
+										aria-busy="true"
+										aria-label="Finishing…"
+									>
+										<svg class="i s14 spin" aria-hidden="true"><use href="#i-loader" /></svg
+										>Finishing…
+									</button>
+								</div>
+							</div>
+							<div class="page-body">
+								<div class="bar" style="width: 40%"></div>
+								<div class="bar" style="width: 70%"></div>
+								<div class="bar" style="width: 55%"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag"><b>9 summarizing</b> Haiku summary running</div>
+				<div style="display: flex; gap: 20px; flex-wrap: wrap">
+					<div class="dark" style="background: var(--app); padding: 16px; border-radius: 12px">
+						<div class="window" style="width: 520px; position: relative">
+							<div class="strip">
+								<div class="lights"><i></i><i></i><i></i></div>
+								<div class="strip-title">Projects</div>
+								<div class="strip-right">
+									<button
+										class="call-btn busy"
+										type="button"
+										aria-busy="true"
+										aria-label="Summarizing…"
+									>
+										<svg class="i s14 spin" aria-hidden="true"><use href="#i-loader" /></svg
+										>Summarizing…
+									</button>
+								</div>
+							</div>
+							<div class="page-body">
+								<div class="bar" style="width: 40%"></div>
+								<div class="bar" style="width: 70%"></div>
+								<div class="bar" style="width: 55%"></div>
+							</div>
+						</div>
+					</div>
+					<div class="light" style="background: var(--app); padding: 16px; border-radius: 12px">
+						<div class="window" style="width: 520px; position: relative">
+							<div class="strip">
+								<div class="lights"><i></i><i></i><i></i></div>
+								<div class="strip-title">Projects</div>
+								<div class="strip-right">
+									<button
+										class="call-btn busy"
+										type="button"
+										aria-busy="true"
+										aria-label="Summarizing…"
+									>
+										<svg class="i s14 spin" aria-hidden="true"><use href="#i-loader" /></svg
+										>Summarizing…
+									</button>
+								</div>
+							</div>
+							<div class="page-body">
+								<div class="bar" style="width: 40%"></div>
+								<div class="bar" style="width: 70%"></div>
+								<div class="bar" style="width: 55%"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag"><b>10 saving</b> Writing to Docs</div>
+				<div style="display: flex; gap: 20px; flex-wrap: wrap">
+					<div class="dark" style="background: var(--app); padding: 16px; border-radius: 12px">
+						<div class="window" style="width: 520px; position: relative">
+							<div class="strip">
+								<div class="lights"><i></i><i></i><i></i></div>
+								<div class="strip-title">Projects</div>
+								<div class="strip-right">
+									<button class="call-btn busy" type="button" aria-busy="true" aria-label="Saving…">
+										<svg class="i s14 spin" aria-hidden="true"><use href="#i-loader" /></svg>Saving…
+									</button>
+								</div>
+							</div>
+							<div class="page-body">
+								<div class="bar" style="width: 40%"></div>
+								<div class="bar" style="width: 70%"></div>
+								<div class="bar" style="width: 55%"></div>
+							</div>
+						</div>
+					</div>
+					<div class="light" style="background: var(--app); padding: 16px; border-radius: 12px">
+						<div class="window" style="width: 520px; position: relative">
+							<div class="strip">
+								<div class="lights"><i></i><i></i><i></i></div>
+								<div class="strip-title">Projects</div>
+								<div class="strip-right">
+									<button class="call-btn busy" type="button" aria-busy="true" aria-label="Saving…">
+										<svg class="i s14 spin" aria-hidden="true"><use href="#i-loader" /></svg>Saving…
+									</button>
+								</div>
+							</div>
+							<div class="page-body">
+								<div class="bar" style="width: 40%"></div>
+								<div class="bar" style="width: 70%"></div>
+								<div class="bar" style="width: 55%"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag"><b>11 saved</b> Shown 2 s, then back to idle</div>
+				<div style="display: flex; gap: 20px; flex-wrap: wrap">
+					<div class="dark" style="background: var(--app); padding: 16px; border-radius: 12px">
+						<div class="window" style="width: 520px; position: relative">
+							<div class="strip">
+								<div class="lights"><i></i><i></i><i></i></div>
+								<div class="strip-title">Projects</div>
+								<div class="strip-right">
+									<button class="call-btn done" type="button" aria-label="Saved">
+										<svg class="i s14" aria-hidden="true"><use href="#i-check" /></svg>Saved
+									</button>
+								</div>
+							</div>
+							<div class="page-body">
+								<div class="bar" style="width: 40%"></div>
+								<div class="bar" style="width: 70%"></div>
+								<div class="bar" style="width: 55%"></div>
+							</div>
+						</div>
+					</div>
+					<div class="light" style="background: var(--app); padding: 16px; border-radius: 12px">
+						<div class="window" style="width: 520px; position: relative">
+							<div class="strip">
+								<div class="lights"><i></i><i></i><i></i></div>
+								<div class="strip-title">Projects</div>
+								<div class="strip-right">
+									<button class="call-btn done" type="button" aria-label="Saved">
+										<svg class="i s14" aria-hidden="true"><use href="#i-check" /></svg>Saved
+									</button>
+								</div>
+							</div>
+							<div class="page-body">
+								<div class="bar" style="width: 40%"></div>
+								<div class="bar" style="width: 70%"></div>
+								<div class="bar" style="width: 55%"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag">
+					<b>12 window-inactive</b> Window not focused: everything but the traffic lights drops to
+					55%
+				</div>
+				<div style="display: flex; gap: 20px; flex-wrap: wrap">
+					<div class="dark" style="background: var(--app); padding: 16px; border-radius: 12px">
+						<div class="window" style="width: 520px; position: relative">
+							<div class="strip inactive">
+								<div class="lights"><i></i><i></i><i></i></div>
+								<div class="strip-title">Projects</div>
+								<div class="strip-right">
+									<button class="call-btn" type="button" aria-label="Call Transcript">
+										<svg class="i" aria-hidden="true"><use href="#i-video" /></svg>
+									</button>
+								</div>
+							</div>
+							<div class="page-body">
+								<div class="bar" style="width: 40%"></div>
+								<div class="bar" style="width: 70%"></div>
+								<div class="bar" style="width: 55%"></div>
+							</div>
+						</div>
+					</div>
+					<div class="light" style="background: var(--app); padding: 16px; border-radius: 12px">
+						<div class="window" style="width: 520px; position: relative">
+							<div class="strip inactive">
+								<div class="lights"><i></i><i></i><i></i></div>
+								<div class="strip-title">Projects</div>
+								<div class="strip-right">
+									<button class="call-btn" type="button" aria-label="Call Transcript">
+										<svg class="i" aria-hidden="true"><use href="#i-video" /></svg>
+									</button>
+								</div>
+							</div>
+							<div class="page-body">
+								<div class="bar" style="width: 40%"></div>
+								<div class="bar" style="width: 70%"></div>
+								<div class="bar" style="width: 55%"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag">
+					<b>13 narrow</b> Minimum width 360: title truncates, button never moves
+				</div>
+				<div style="display: flex; gap: 20px; flex-wrap: wrap">
+					<div class="dark" style="background: var(--app); padding: 16px; border-radius: 12px">
+						<div class="window" style="width: 360px; position: relative">
+							<div class="strip">
+								<div class="lights"><i></i><i></i><i></i></div>
+								<div class="strip-title">Quarterly planning and roadmap review</div>
+								<div class="strip-right">
+									<button
+										class="call-btn rec"
+										type="button"
+										aria-label="Stop Transcribing, recording for 1:02:15"
+									>
+										<span class="when-rest"><i class="rec-dot"></i>1:02:15</span
+										><span class="when-hover"
+											><svg class="i s12" aria-hidden="true"><use href="#i-square" /></svg
+											>Stop</span
+										>
+									</button>
+								</div>
+							</div>
+							<div class="page-body">
+								<div class="bar" style="width: 40%"></div>
+								<div class="bar" style="width: 70%"></div>
+								<div class="bar" style="width: 55%"></div>
+							</div>
+						</div>
+					</div>
+					<div class="light" style="background: var(--app); padding: 16px; border-radius: 12px">
+						<div class="window" style="width: 360px; position: relative">
+							<div class="strip">
+								<div class="lights"><i></i><i></i><i></i></div>
+								<div class="strip-title">Quarterly planning and roadmap review</div>
+								<div class="strip-right">
+									<button class="call-btn" type="button" aria-label="Call Transcript">
+										<svg class="i" aria-hidden="true"><use href="#i-video" /></svg>
+									</button>
+								</div>
+							</div>
+							<div class="page-body">
+								<div class="bar" style="width: 40%"></div>
+								<div class="bar" style="width: 70%"></div>
+								<div class="bar" style="width: 55%"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</body>
+</html>

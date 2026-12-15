@@ -1,0 +1,1910 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Setup popup | Call Transcript design</title>
+		<link rel="stylesheet" href="tokens.css" />
+		<link rel="stylesheet" href="mock.css" />
+		<script>
+			;(function () {
+				var q = location.search
+				var h = document.documentElement
+				if (q.indexOf('light') < 0) h.classList.add('dark')
+				window.addEventListener('DOMContentLoaded', function () {
+					var b = document.getElementById('theme')
+					if (!b) return
+					var sync = function () {
+						b.textContent = h.classList.contains('dark') ? 'Switch to light' : 'Switch to dark'
+					}
+					sync()
+					b.addEventListener('click', function () {
+						h.classList.toggle('dark')
+						sync()
+					})
+				})
+			})()
+		</script>
+	</head>
+	<body>
+		<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+			<symbol id="i-video" viewBox="0 0 24 24">
+				<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" />
+				<rect x="2" y="6" width="14" height="12" rx="2" />
+			</symbol>
+			<symbol id="i-mic" viewBox="0 0 24 24">
+				<path d="M12 19v3" />
+				<path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+				<rect x="9" y="2" width="6" height="13" rx="3" />
+			</symbol>
+			<symbol id="i-volume" viewBox="0 0 24 24">
+				<path
+					d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"
+				/>
+				<path d="M16 9a5 5 0 0 1 0 6" />
+				<path d="M19.364 18.364a9 9 0 0 0 0-12.728" />
+			</symbol>
+			<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+			<symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+			<symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+			<symbol id="i-chev-d" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+			<symbol id="i-folder" viewBox="0 0 24 24">
+				<path
+					d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+				/>
+			</symbol>
+			<symbol id="i-doc" viewBox="0 0 24 24">
+				<path
+					d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+				/>
+				<path d="M14 2v5a1 1 0 0 0 1 1h5" />
+				<path d="M10 9H8" />
+				<path d="M16 13H8" />
+				<path d="M16 17H8" />
+			</symbol>
+			<symbol id="i-folder-plus" viewBox="0 0 24 24">
+				<path d="M12 10v6" />
+				<path d="M9 13h6" />
+				<path
+					d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+				/>
+			</symbol>
+			<symbol id="i-doc-plus" viewBox="0 0 24 24">
+				<path
+					d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+				/>
+				<path d="M14 2v5a1 1 0 0 0 1 1h5" />
+				<path d="M9 15h6" />
+				<path d="M12 18v-6" />
+			</symbol>
+			<symbol id="i-x" viewBox="0 0 24 24">
+				<path d="M18 6 6 18" />
+				<path d="m6 6 12 12" />
+			</symbol>
+			<symbol id="i-loader" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></symbol>
+			<symbol id="i-square" viewBox="0 0 24 24">
+				<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" />
+			</symbol>
+			<symbol id="i-headphones" viewBox="0 0 24 24">
+				<path
+					d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"
+				/>
+			</symbol>
+			<symbol id="i-alert" viewBox="0 0 24 24">
+				<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+				<path d="M12 9v4" />
+				<path d="M12 17h.01" />
+			</symbol>
+			<symbol id="i-ext" viewBox="0 0 24 24">
+				<path d="M15 3h6v6" />
+				<path d="M10 14 21 3" />
+				<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+			</symbol>
+			<symbol id="i-bluetooth" viewBox="0 0 24 24"><path d="m7 7 10 10-5 5V2l5 5L7 17" /></symbol>
+		</svg>
+		<div class="toolbar">
+			<a href="index.html">Index</a><button id="theme" type="button"></button>
+		</div>
+
+		<h1>Setup popup</h1>
+		<p class="lede">
+			A separate frameless window, 380 px wide, opened by the strip button. Docs
+			<code>popover</code> surface, <code>rounded-xl</code> (12), <code>shadow-dialog</code>, 16 px
+			padding, Inter. Height follows the content (min 280, max 600). Esc closes. Shown in the active
+			theme; use the toggle for the other.
+		</p>
+		<h2>In context</h2>
+		<p class="note">
+			Anchored under the button, right edge 10 px from the window edge, top 4 px below the strip (y
+			= 42). Transparent window with a native shadow.
+		</p>
+		<div
+			class="dark"
+			style="background: var(--app); padding: 20px; border-radius: 12px; width: max-content"
+		>
+			<div class="window" style="width: 720px; position: relative">
+				<div class="strip">
+					<div class="lights"><i></i><i></i><i></i></div>
+					<div class="strip-title">Projects</div>
+					<div class="strip-right">
+						<button class="call-btn open" type="button" aria-label="Call Transcript">
+							<svg class="i" aria-hidden="true"><use href="#i-video" /></svg>
+						</button>
+					</div>
+				</div>
+				<div class="page-body" style="height: 560px">
+					<div class="bar" style="width: 40%"></div>
+					<div class="bar" style="width: 70%"></div>
+					<div class="bar" style="width: 55%"></div>
+				</div>
+				<div class="popup" style="position: absolute; top: 42px; right: 10px; z-index: 3">
+					<button class="icon-btn p-close" type="button" aria-label="Close">
+						<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+					</button>
+					<div class="p-head"><h3>Call Transcript</h3></div>
+					<div>
+						<span class="label">Save to</span
+						><button class="field" type="button">
+							<svg class="i" aria-hidden="true"><use href="#i-folder" /></svg
+							><span class="grow">Meetings</span><span class="meta">Created on first use</span
+							><svg class="i s14" aria-hidden="true"><use href="#i-chev-r" /></svg>
+						</button>
+					</div>
+					<div>
+						<span class="label">Between</span>
+						<div class="field chips" style="min-height: 32px">
+							<span class="chip"
+								>Vlad Bibire<button type="button" aria-label="Remove Vlad Bibire">
+									<svg class="i s12" aria-hidden="true"><use href="#i-x" /></svg></button
+							></span>
+						</div>
+					</div>
+					<div style="position: relative">
+						<span class="label">Microphone</span
+						><button class="field" type="button">
+							<svg class="i" aria-hidden="true"><use href="#i-mic" /></svg
+							><span class="grow">MacBook Pro Microphone</span><span class="meta">Default</span
+							><svg class="i s14" aria-hidden="true"><use href="#i-chev-d" /></svg>
+						</button>
+					</div>
+					<div>
+						<span class="label">Sound check</span>
+						<div class="meters">
+							<div class="meter-row">
+								<div class="top">
+									<span class="name">Microphone <span>· You</span></span
+									><span class="state">Waiting for sound</span>
+								</div>
+								<div class="meter flat" style="--lv: 0%"><i></i></div>
+							</div>
+							<div class="meter-row">
+								<div class="top">
+									<span class="name">System Audio <span>· Them</span></span
+									><span class="state">Waiting for sound</span>
+								</div>
+								<div class="meter flat" style="--lv: 0%"><i></i></div>
+							</div>
+						</div>
+					</div>
+					<p class="hint">
+						<svg class="i s14" aria-hidden="true"><use href="#i-mic" /></svg
+						><span>Say something to check your mic. Play any audio to check the call sound.</span>
+					</p>
+					<p class="hint" style="margin-top: -6px">
+						<svg class="i s14" aria-hidden="true"><use href="#i-headphones" /></svg
+						><span>Use headphones so your mic does not pick up the other side.</span>
+					</p>
+					<button class="btn primary lg block" type="button">
+						<svg class="i" aria-hidden="true"><use href="#i-video" /></svg>Record
+					</button>
+				</div>
+			</div>
+		</div>
+		<h2>a. Permissions (shown only when one is not allowed)</h2>
+		<div style="height: 12px"></div>
+		<div class="grid">
+			<div class="case">
+				<div class="tag"><b>a1 permissions-needed</b> Both undetermined</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head"><h3>Allow audio access</h3></div>
+						<p class="p-sub" style="margin-top: -8px">
+							Call Transcript listens on this Mac only. Audio is never uploaded or stored. Only the
+							transcript is saved.
+						</p>
+						<div class="perm">
+							<div class="tile">
+								<svg class="i" aria-hidden="true"><use href="#i-mic" /></svg>
+							</div>
+							<div class="txt">
+								<b>Microphone</b><span>Your side of the call, transcribed on this Mac.</span>
+							</div>
+							<div class="end"><button class="btn" type="button">Enable</button></div>
+						</div>
+						<div class="perm">
+							<div class="tile">
+								<svg class="i" aria-hidden="true"><use href="#i-volume" /></svg>
+							</div>
+							<div class="txt">
+								<b>System Audio</b><span>The other side of the call, transcribed on this Mac.</span>
+							</div>
+							<div class="end"><button class="btn" type="button">Enable</button></div>
+						</div>
+						<button class="btn primary lg block disabled" type="button">Continue</button>
+						<p class="caption" style="margin: 0">
+							Each permission is requested only when you press Enable.
+						</p>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag"><b>a2 mic-allowed</b> Microphone allowed, system audio next</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head"><h3>Allow audio access</h3></div>
+						<p class="p-sub" style="margin-top: -8px">
+							Call Transcript listens on this Mac only. Audio is never uploaded or stored. Only the
+							transcript is saved.
+						</p>
+						<div class="perm">
+							<div class="tile">
+								<svg class="i" aria-hidden="true"><use href="#i-mic" /></svg>
+							</div>
+							<div class="txt">
+								<b>Microphone</b><span>Your side of the call, transcribed on this Mac.</span>
+							</div>
+							<div class="end">
+								<span class="ok" style="display: inline-flex"
+									><svg class="i" aria-hidden="true"><use href="#i-check" /></svg></span
+								>Allowed
+							</div>
+						</div>
+						<div class="perm">
+							<div class="tile">
+								<svg class="i" aria-hidden="true"><use href="#i-volume" /></svg>
+							</div>
+							<div class="txt">
+								<b>System Audio</b><span>The other side of the call, transcribed on this Mac.</span>
+							</div>
+							<div class="end"><button class="btn" type="button">Enable</button></div>
+						</div>
+						<button class="btn primary lg block disabled" type="button">Continue</button>
+						<p class="caption" style="margin: 0">
+							Each permission is requested only when you press Enable.
+						</p>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag">
+					<b>a3 requesting</b> macOS prompt is open. The popup must not close on blur
+				</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head"><h3>Allow audio access</h3></div>
+						<p class="p-sub" style="margin-top: -8px">
+							Call Transcript listens on this Mac only. Audio is never uploaded or stored. Only the
+							transcript is saved.
+						</p>
+						<div class="perm">
+							<div class="tile">
+								<svg class="i" aria-hidden="true"><use href="#i-mic" /></svg>
+							</div>
+							<div class="txt">
+								<b>Microphone</b><span>Your side of the call, transcribed on this Mac.</span>
+							</div>
+							<div class="end">
+								<span class="ok" style="display: inline-flex"
+									><svg class="i" aria-hidden="true"><use href="#i-check" /></svg></span
+								>Allowed
+							</div>
+						</div>
+						<div class="perm">
+							<div class="tile">
+								<svg class="i" aria-hidden="true"><use href="#i-volume" /></svg>
+							</div>
+							<div class="txt">
+								<b>System Audio</b><span>The other side of the call, transcribed on this Mac.</span>
+							</div>
+							<div class="end">
+								<button class="btn disabled" type="button">
+									<svg class="i s14 spin" aria-hidden="true"><use href="#i-loader" /></svg>Waiting…
+								</button>
+							</div>
+						</div>
+						<button class="btn primary lg block disabled" type="button">Continue</button>
+						<p class="caption" style="margin: 0">
+							Each permission is requested only when you press Enable.
+						</p>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag"><b>a4 denied</b> Row links to System Settings (Privacy_AudioCapture)</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head"><h3>Allow audio access</h3></div>
+						<p class="p-sub" style="margin-top: -8px">
+							Call Transcript listens on this Mac only. Audio is never uploaded or stored. Only the
+							transcript is saved.
+						</p>
+						<div class="perm">
+							<div class="tile">
+								<svg class="i" aria-hidden="true"><use href="#i-mic" /></svg>
+							</div>
+							<div class="txt">
+								<b>Microphone</b><span>Your side of the call, transcribed on this Mac.</span>
+							</div>
+							<div class="end">
+								<span class="ok" style="display: inline-flex"
+									><svg class="i" aria-hidden="true"><use href="#i-check" /></svg></span
+								>Allowed
+							</div>
+						</div>
+						<div class="perm stack">
+							<div class="tile">
+								<svg class="i" aria-hidden="true"><use href="#i-volume" /></svg>
+							</div>
+							<div class="txt">
+								<b>System Audio</b
+								><span class="bad">Turned off in System Settings. Turn it on, then come back.</span>
+								<div class="actions">
+									<button class="btn sm" type="button">
+										Open System Settings<svg class="i s12" aria-hidden="true">
+											<use href="#i-ext" />
+										</svg>
+									</button>
+								</div>
+							</div>
+							<div class="end"></div>
+						</div>
+						<button class="btn primary lg block disabled" type="button">Continue</button>
+						<p class="caption" style="margin: 0">
+							Each permission is requested only when you press Enable.
+						</p>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag">
+					<b>a5 mic-denied-restricted</b> Mic blocked by an administrator, no action
+				</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head"><h3>Allow audio access</h3></div>
+						<p class="p-sub" style="margin-top: -8px">
+							Call Transcript listens on this Mac only. Audio is never uploaded or stored. Only the
+							transcript is saved.
+						</p>
+						<div class="perm">
+							<div class="tile">
+								<svg class="i" aria-hidden="true"><use href="#i-mic" /></svg>
+							</div>
+							<div class="txt">
+								<b>Microphone</b><span class="bad">Blocked by your Mac's administrator.</span>
+							</div>
+							<div class="end"></div>
+						</div>
+						<div class="perm">
+							<div class="tile">
+								<svg class="i" aria-hidden="true"><use href="#i-volume" /></svg>
+							</div>
+							<div class="txt">
+								<b>System Audio</b><span>The other side of the call, transcribed on this Mac.</span>
+							</div>
+							<div class="end">
+								<span class="ok" style="display: inline-flex"
+									><svg class="i" aria-hidden="true"><use href="#i-check" /></svg></span
+								>Allowed
+							</div>
+						</div>
+						<button class="btn primary lg block disabled" type="button">Continue</button>
+						<p class="caption" style="margin: 0">
+							Each permission is requested only when you press Enable.
+						</p>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag"><b>a6 all-allowed</b> Continue enabled (auto-advances after 600 ms)</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head"><h3>Allow audio access</h3></div>
+						<p class="p-sub" style="margin-top: -8px">
+							Call Transcript listens on this Mac only. Audio is never uploaded or stored. Only the
+							transcript is saved.
+						</p>
+						<div class="perm">
+							<div class="tile">
+								<svg class="i" aria-hidden="true"><use href="#i-mic" /></svg>
+							</div>
+							<div class="txt">
+								<b>Microphone</b><span>Your side of the call, transcribed on this Mac.</span>
+							</div>
+							<div class="end">
+								<span class="ok" style="display: inline-flex"
+									><svg class="i" aria-hidden="true"><use href="#i-check" /></svg></span
+								>Allowed
+							</div>
+						</div>
+						<div class="perm">
+							<div class="tile">
+								<svg class="i" aria-hidden="true"><use href="#i-volume" /></svg>
+							</div>
+							<div class="txt">
+								<b>System Audio</b><span>The other side of the call, transcribed on this Mac.</span>
+							</div>
+							<div class="end">
+								<span class="ok" style="display: inline-flex"
+									><svg class="i" aria-hidden="true"><use href="#i-check" /></svg></span
+								>Allowed
+							</div>
+						</div>
+						<button class="btn primary lg block" type="button">Continue</button>
+						<p class="caption" style="margin: 0">
+							Each permission is requested only when you press Enable.
+						</p>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag"><b>a7 unsupported-os</b> transcriber_unavailable (macOS below 26)</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head"><h3>Call Transcript</h3></div>
+						<div class="state-box" style="padding: 12px 0 4px">
+							<div
+								class="perm tile"
+								style="
+									width: 32px;
+									height: 32px;
+									padding: 0;
+									box-shadow: none;
+									background: var(--muted);
+									justify-content: center;
+								"
+							>
+								<svg class="i" aria-hidden="true"><use href="#i-alert" /></svg>
+							</div>
+							<b>Not available on this Mac</b>
+							<p>Call Transcript needs macOS 26 or later for on-device transcription.</p>
+						</div>
+						<button class="btn lg block" type="button">Close</button>
+					</div>
+				</div>
+			</div>
+		</div>
+		<h2>b. Save location</h2>
+		<p class="note">Reached from "Save to" on the ready view. Back returns with the choice kept.</p>
+		<div class="grid">
+			<div class="case">
+				<div class="tag"><b>b1 loading</b> Skeleton rows while list_tree runs. Done disabled</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head">
+							<button class="icon-btn" type="button" aria-label="Back" style="margin-left: -6px">
+								<svg class="i" aria-hidden="true"><use href="#i-chev-l" /></svg>
+							</button>
+							<h3>Save location</h3>
+						</div>
+						<p class="p-sub" style="margin-top: -8px">
+							Pick a folder to create a new document in it, or pick a document to write into.
+						</p>
+						<div class="tree">
+							<div class="trow" style="--d: 0">
+								<span class="chev none"></span
+								><span class="skel" style="width: 18px; height: 18px"></span
+								><span class="skel" style="width: 90px"></span>
+							</div>
+							<div class="trow" style="--d: 0">
+								<span class="chev none"></span
+								><span class="skel" style="width: 18px; height: 18px"></span
+								><span class="skel" style="width: 130px"></span>
+							</div>
+							<div class="trow" style="--d: 1">
+								<span class="chev none"></span
+								><span class="skel" style="width: 18px; height: 18px"></span
+								><span class="skel" style="width: 70px"></span>
+							</div>
+							<div class="trow" style="--d: 1">
+								<span class="chev none"></span
+								><span class="skel" style="width: 18px; height: 18px"></span
+								><span class="skel" style="width: 100px"></span>
+							</div>
+							<div class="trow" style="--d: 0">
+								<span class="chev none"></span
+								><span class="skel" style="width: 18px; height: 18px"></span
+								><span class="skel" style="width: 110px"></span>
+							</div>
+							<div class="trow" style="--d: 0">
+								<span class="chev none"></span
+								><span class="skel" style="width: 18px; height: 18px"></span
+								><span class="skel" style="width: 80px"></span>
+							</div>
+						</div>
+						<p class="summary">Loading your Docs…</p>
+						<div class="p-foot">
+							<div class="tools">
+								<button class="btn ghost sm" type="button">
+									<svg class="i s14" aria-hidden="true"><use href="#i-folder-plus" /></svg>New
+									folder</button
+								><button class="btn ghost sm" type="button">
+									<svg class="i s14" aria-hidden="true"><use href="#i-doc-plus" /></svg>New document
+								</button>
+							</div>
+							<button class="btn primary disabled" type="button">Done</button>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag">
+					<b>b2 ready</b> Default: Meetings (not created yet). Existing documents are dimmed and not
+					selectable
+				</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head">
+							<button class="icon-btn" type="button" aria-label="Back" style="margin-left: -6px">
+								<svg class="i" aria-hidden="true"><use href="#i-chev-l" /></svg>
+							</button>
+							<h3>Save location</h3>
+						</div>
+						<p class="p-sub" style="margin-top: -8px">
+							Pick a folder to create a new document in it, or pick a document to write into.
+						</p>
+						<div class="tree">
+							<div class="trow sel" style="--d: 0">
+								<span class="chev none"></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Meetings</span><span class="pill">New</span
+								><span class="ck"
+									><svg class="i" aria-hidden="true"><use href="#i-check" /></svg
+								></span>
+							</div>
+							<div class="trow" style="--d: 0">
+								<span class="chev open"
+									><svg class="i" aria-hidden="true"><use href="#i-chev-r" /></svg></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Clients</span>
+							</div>
+							<div class="trow" style="--d: 1">
+								<span class="chev"
+									><svg class="i" aria-hidden="true"><use href="#i-chev-r" /></svg></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Acme</span>
+							</div>
+							<div class="trow" style="--d: 1">
+								<span class="chev"
+									><svg class="i" aria-hidden="true"><use href="#i-chev-r" /></svg></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Globex</span>
+							</div>
+							<div class="trow" style="--d: 0">
+								<span class="chev"
+									><svg class="i" aria-hidden="true"><use href="#i-chev-r" /></svg></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Projects</span>
+							</div>
+							<div class="trow dim" style="--d: 0">
+								<span class="chev"
+									><svg class="i" aria-hidden="true"><use href="#i-chev-r" /></svg></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-doc" /></svg
+								><span class="grow">Engineering notes</span>
+							</div>
+							<div class="trow" style="--d: 0">
+								<span class="chev"
+									><svg class="i" aria-hidden="true"><use href="#i-chev-r" /></svg></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Hiring</span>
+							</div>
+						</div>
+						<p class="summary">Saves as a new document in <b>Meetings</b></p>
+						<div class="p-foot">
+							<div class="tools">
+								<button class="btn ghost sm" type="button">
+									<svg class="i s14" aria-hidden="true"><use href="#i-folder-plus" /></svg>New
+									folder</button
+								><button class="btn ghost sm" type="button">
+									<svg class="i s14" aria-hidden="true"><use href="#i-doc-plus" /></svg>New document
+								</button>
+							</div>
+							<button class="btn primary" type="button">Done</button>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag"><b>b3 document-selected</b> A document made here is selectable</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head">
+							<button class="icon-btn" type="button" aria-label="Back" style="margin-left: -6px">
+								<svg class="i" aria-hidden="true"><use href="#i-chev-l" /></svg>
+							</button>
+							<h3>Save location</h3>
+						</div>
+						<p class="p-sub" style="margin-top: -8px">
+							Pick a folder to create a new document in it, or pick a document to write into.
+						</p>
+						<div class="tree">
+							<div class="trow" style="--d: 0">
+								<span class="chev none"></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Meetings</span><span class="pill">New</span>
+							</div>
+							<div class="trow" style="--d: 0">
+								<span class="chev open"
+									><svg class="i" aria-hidden="true"><use href="#i-chev-r" /></svg></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Clients</span>
+							</div>
+							<div class="trow" style="--d: 1">
+								<span class="chev open"
+									><svg class="i" aria-hidden="true"><use href="#i-chev-r" /></svg></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Acme</span>
+							</div>
+							<div class="trow sel" style="--d: 2">
+								<span class="chev none"></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-doc" /></svg
+								><span class="grow">Weekly sync</span><span class="pill">New</span
+								><span class="ck"
+									><svg class="i" aria-hidden="true"><use href="#i-check" /></svg
+								></span>
+							</div>
+							<div class="trow dim" style="--d: 2">
+								<span class="chev none"></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-doc" /></svg
+								><span class="grow">Kickoff notes</span>
+							</div>
+							<div class="trow" style="--d: 1">
+								<span class="chev"
+									><svg class="i" aria-hidden="true"><use href="#i-chev-r" /></svg></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Globex</span>
+							</div>
+							<div class="trow" style="--d: 0">
+								<span class="chev"
+									><svg class="i" aria-hidden="true"><use href="#i-chev-r" /></svg></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Projects</span>
+							</div>
+						</div>
+						<p class="summary">Saves into <b>Weekly sync</b></p>
+						<div class="p-foot">
+							<div class="tools">
+								<button class="btn ghost sm" type="button">
+									<svg class="i s14" aria-hidden="true"><use href="#i-folder-plus" /></svg>New
+									folder</button
+								><button class="btn ghost sm" type="button">
+									<svg class="i s14" aria-hidden="true"><use href="#i-doc-plus" /></svg>New document
+								</button>
+							</div>
+							<button class="btn primary" type="button">Done</button>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag">
+					<b>b4 creating-inline</b> New folder or New document: row inserted in the selected folder,
+					text preselected
+				</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head">
+							<button class="icon-btn" type="button" aria-label="Back" style="margin-left: -6px">
+								<svg class="i" aria-hidden="true"><use href="#i-chev-l" /></svg>
+							</button>
+							<h3>Save location</h3>
+						</div>
+						<p class="p-sub" style="margin-top: -8px">
+							Pick a folder to create a new document in it, or pick a document to write into.
+						</p>
+						<div class="tree">
+							<div class="trow" style="--d: 0">
+								<span class="chev none"></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Meetings</span><span class="pill">New</span>
+							</div>
+							<div class="trow sel" style="--d: 0">
+								<span class="chev open"
+									><svg class="i" aria-hidden="true"><use href="#i-chev-r" /></svg></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Clients</span
+								><span class="ck"
+									><svg class="i" aria-hidden="true"><use href="#i-check" /></svg
+								></span>
+							</div>
+							<div class="trow" style="--d: 1">
+								<span class="chev none"></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="edit"><span class="sel-text">Untitled folder</span></span
+								><span class="kbd">↵</span>
+							</div>
+							<div class="trow" style="--d: 1">
+								<span class="chev"
+									><svg class="i" aria-hidden="true"><use href="#i-chev-r" /></svg></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Acme</span>
+							</div>
+							<div class="trow" style="--d: 1">
+								<span class="chev"
+									><svg class="i" aria-hidden="true"><use href="#i-chev-r" /></svg></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Globex</span>
+							</div>
+							<div class="trow" style="--d: 0">
+								<span class="chev"
+									><svg class="i" aria-hidden="true"><use href="#i-chev-r" /></svg></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Projects</span>
+							</div>
+						</div>
+						<p class="summary">Saves as a new document in <b>Clients</b></p>
+						<div class="p-foot">
+							<div class="tools">
+								<button class="btn ghost sm" type="button">
+									<svg class="i s14" aria-hidden="true"><use href="#i-folder-plus" /></svg>New
+									folder</button
+								><button class="btn ghost sm" type="button">
+									<svg class="i s14" aria-hidden="true"><use href="#i-doc-plus" /></svg>New document
+								</button>
+							</div>
+							<button class="btn primary" type="button">Done</button>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag">
+					<b>b5 creating-pending</b> Waiting for create_document, row shows a spinner
+				</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head">
+							<button class="icon-btn" type="button" aria-label="Back" style="margin-left: -6px">
+								<svg class="i" aria-hidden="true"><use href="#i-chev-l" /></svg>
+							</button>
+							<h3>Save location</h3>
+						</div>
+						<p class="p-sub" style="margin-top: -8px">
+							Pick a folder to create a new document in it, or pick a document to write into.
+						</p>
+						<div class="tree">
+							<div class="trow" style="--d: 0">
+								<span class="chev none"></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Meetings</span><span class="pill">New</span>
+							</div>
+							<div class="trow sel" style="--d: 0">
+								<span class="chev open"
+									><svg class="i" aria-hidden="true"><use href="#i-chev-r" /></svg></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Clients</span
+								><span class="ck"
+									><svg class="i" aria-hidden="true"><use href="#i-check" /></svg
+								></span>
+							</div>
+							<div class="trow" style="--d: 1">
+								<span class="chev none"></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-doc" /></svg
+								><span class="grow" style="color: var(--muted-foreground)">Weekly sync</span
+								><svg class="i s14 spin" aria-hidden="true"><use href="#i-loader" /></svg>
+							</div>
+							<div class="trow" style="--d: 1">
+								<span class="chev"
+									><svg class="i" aria-hidden="true"><use href="#i-chev-r" /></svg></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Acme</span>
+							</div>
+							<div class="trow" style="--d: 1">
+								<span class="chev"
+									><svg class="i" aria-hidden="true"><use href="#i-chev-r" /></svg></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Globex</span>
+							</div>
+						</div>
+						<p class="summary">Creating…</p>
+						<div class="p-foot">
+							<div class="tools">
+								<button class="btn ghost sm" type="button">
+									<svg class="i s14" aria-hidden="true"><use href="#i-folder-plus" /></svg>New
+									folder</button
+								><button class="btn ghost sm" type="button">
+									<svg class="i s14" aria-hidden="true"><use href="#i-doc-plus" /></svg>New document
+								</button>
+							</div>
+							<button class="btn primary disabled" type="button">Done</button>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag">
+					<b>b6 create-error</b> Name already used or the call failed. Field stays open
+				</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head">
+							<button class="icon-btn" type="button" aria-label="Back" style="margin-left: -6px">
+								<svg class="i" aria-hidden="true"><use href="#i-chev-l" /></svg>
+							</button>
+							<h3>Save location</h3>
+						</div>
+						<p class="p-sub" style="margin-top: -8px">
+							Pick a folder to create a new document in it, or pick a document to write into.
+						</p>
+						<div class="tree">
+							<div class="trow" style="--d: 0">
+								<span class="chev none"></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Meetings</span><span class="pill">New</span>
+							</div>
+							<div class="trow sel" style="--d: 0">
+								<span class="chev open"
+									><svg class="i" aria-hidden="true"><use href="#i-chev-r" /></svg></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Clients</span
+								><span class="ck"
+									><svg class="i" aria-hidden="true"><use href="#i-check" /></svg
+								></span>
+							</div>
+							<div class="trow" style="--d: 1">
+								<span class="chev none"></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="edit invalid"><span class="sel-text">Acme</span></span
+								><span class="kbd">↵</span>
+							</div>
+							<div class="tree-note">Could not create the folder. Try again.</div>
+							<div class="trow" style="--d: 1">
+								<span class="chev"
+									><svg class="i" aria-hidden="true"><use href="#i-chev-r" /></svg></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Acme</span>
+							</div>
+						</div>
+						<p class="summary">Saves as a new document in <b>Clients</b></p>
+						<div class="p-foot">
+							<div class="tools">
+								<button class="btn ghost sm" type="button">
+									<svg class="i s14" aria-hidden="true"><use href="#i-folder-plus" /></svg>New
+									folder</button
+								><button class="btn ghost sm" type="button">
+									<svg class="i s14" aria-hidden="true"><use href="#i-doc-plus" /></svg>New document
+								</button>
+							</div>
+							<button class="btn primary" type="button">Done</button>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag">
+					<b>b7 empty</b> Workspace has no folders yet. Meetings is still offered
+				</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head">
+							<button class="icon-btn" type="button" aria-label="Back" style="margin-left: -6px">
+								<svg class="i" aria-hidden="true"><use href="#i-chev-l" /></svg>
+							</button>
+							<h3>Save location</h3>
+						</div>
+						<p class="p-sub" style="margin-top: -8px">
+							Pick a folder to create a new document in it, or pick a document to write into.
+						</p>
+						<div class="tree">
+							<div class="trow sel" style="--d: 0">
+								<span class="chev none"></span
+								><svg class="i s18 ico" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Meetings</span><span class="pill">New</span
+								><span class="ck"
+									><svg class="i" aria-hidden="true"><use href="#i-check" /></svg
+								></span>
+							</div>
+							<p
+								style="
+									font-size: 12px;
+									line-height: 16px;
+									color: var(--muted-foreground);
+									padding: 12px 8px;
+									margin: 0;
+								"
+							>
+								Nothing else in Docs yet. Use New folder or New document below.
+							</p>
+						</div>
+						<p class="summary">Saves as a new document in <b>Meetings</b></p>
+						<div class="p-foot">
+							<div class="tools">
+								<button class="btn ghost sm" type="button">
+									<svg class="i s14" aria-hidden="true"><use href="#i-folder-plus" /></svg>New
+									folder</button
+								><button class="btn ghost sm" type="button">
+									<svg class="i s14" aria-hidden="true"><use href="#i-doc-plus" /></svg>New document
+								</button>
+							</div>
+							<button class="btn primary" type="button">Done</button>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag"><b>b8 load-error</b> list_tree failed or timed out</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head">
+							<button class="icon-btn" type="button" aria-label="Back" style="margin-left: -6px">
+								<svg class="i" aria-hidden="true"><use href="#i-chev-l" /></svg>
+							</button>
+							<h3>Save location</h3>
+						</div>
+						<div class="tree short" style="height: 236px">
+							<div class="state-box">
+								<div
+									class="perm tile"
+									style="
+										width: 32px;
+										height: 32px;
+										padding: 0;
+										box-shadow: none;
+										background: var(--muted);
+										justify-content: center;
+										color: var(--subtle-foreground);
+									"
+								>
+									<svg class="i" aria-hidden="true"><use href="#i-alert" /></svg>
+								</div>
+								<b>Could not load your Docs</b>
+								<p>Check your connection and try again.</p>
+								<button class="btn" type="button" style="margin-top: 4px">Retry</button>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag"><b>b9 docs-sign-in</b> First use: OAuth consent needed</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head">
+							<button class="icon-btn" type="button" aria-label="Back" style="margin-left: -6px">
+								<svg class="i" aria-hidden="true"><use href="#i-chev-l" /></svg>
+							</button>
+							<h3>Save location</h3>
+						</div>
+						<div class="tree short" style="height: 236px">
+							<div class="state-box">
+								<div
+									class="perm tile"
+									style="
+										width: 32px;
+										height: 32px;
+										padding: 0;
+										box-shadow: none;
+										background: var(--muted);
+										justify-content: center;
+										color: var(--subtle-foreground);
+									"
+								>
+									<svg class="i" aria-hidden="true"><use href="#i-doc" /></svg>
+								</div>
+								<b>Connect UNTK Docs</b>
+								<p>
+									Call Transcript saves each call as a document in Docs. Allow access once to
+									continue.
+								</p>
+								<button class="btn primary" type="button" style="margin-top: 4px">
+									Connect Docs
+								</button>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag"><b>b10 docs-connecting</b> Auth window is open</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head">
+							<button class="icon-btn" type="button" aria-label="Back" style="margin-left: -6px">
+								<svg class="i" aria-hidden="true"><use href="#i-chev-l" /></svg>
+							</button>
+							<h3>Save location</h3>
+						</div>
+						<div class="tree short" style="height: 236px">
+							<div class="state-box">
+								<div
+									class="perm tile"
+									style="
+										width: 32px;
+										height: 32px;
+										padding: 0;
+										box-shadow: none;
+										background: var(--muted);
+										justify-content: center;
+										color: var(--subtle-foreground);
+									"
+								>
+									<svg class="i spin" aria-hidden="true"><use href="#i-loader" /></svg>
+								</div>
+								<b>Waiting for Docs…</b>
+								<p>
+									Allow access in the window that just opened. Docs may say this app runs on your
+									computer. That is expected.
+								</p>
+								<button class="link" type="button" style="font-size: 12px; margin-top: 2px">
+									Cancel
+								</button>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag"><b>b11 docs-expired</b> Refresh token rejected</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head">
+							<button class="icon-btn" type="button" aria-label="Back" style="margin-left: -6px">
+								<svg class="i" aria-hidden="true"><use href="#i-chev-l" /></svg>
+							</button>
+							<h3>Save location</h3>
+						</div>
+						<div class="tree short" style="height: 236px">
+							<div class="state-box">
+								<div
+									class="perm tile"
+									style="
+										width: 32px;
+										height: 32px;
+										padding: 0;
+										box-shadow: none;
+										background: var(--muted);
+										justify-content: center;
+										color: var(--subtle-foreground);
+									"
+								>
+									<svg class="i" aria-hidden="true"><use href="#i-doc" /></svg>
+								</div>
+								<b>Reconnect UNTK Docs</b>
+								<p>Your Docs connection ended. Reconnect to keep saving calls.</p>
+								<button class="btn primary" type="button" style="margin-top: 4px">Reconnect</button>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag"><b>b12 docs-denied</b> User pressed Deny on the consent page</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head">
+							<button class="icon-btn" type="button" aria-label="Back" style="margin-left: -6px">
+								<svg class="i" aria-hidden="true"><use href="#i-chev-l" /></svg>
+							</button>
+							<h3>Save location</h3>
+						</div>
+						<div class="tree short" style="height: 236px">
+							<div class="state-box">
+								<div
+									class="perm tile"
+									style="
+										width: 32px;
+										height: 32px;
+										padding: 0;
+										box-shadow: none;
+										background: var(--muted);
+										justify-content: center;
+										color: var(--subtle-foreground);
+									"
+								>
+									<svg class="i" aria-hidden="true"><use href="#i-alert" /></svg>
+								</div>
+								<b>Access was not allowed</b>
+								<p>Call Transcript cannot save calls without it.</p>
+								<button class="btn primary" type="button" style="margin-top: 4px">Try again</button>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<h2>c. Ready: source check and details</h2>
+		<div class="grid">
+			<div class="case">
+				<div class="tag">
+					<b>c1 ready-silent</b> First seconds: levels-only session running, both flat
+				</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head"><h3>Call Transcript</h3></div>
+						<div>
+							<span class="label">Save to</span
+							><button class="field" type="button">
+								<svg class="i" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Meetings</span><span class="meta">Created on first use</span
+								><svg class="i s14" aria-hidden="true"><use href="#i-chev-r" /></svg>
+							</button>
+						</div>
+						<div>
+							<span class="label">Between</span>
+							<div class="field chips" style="min-height: 32px">
+								<span class="chip"
+									>Vlad Bibire<button type="button" aria-label="Remove Vlad Bibire">
+										<svg class="i s12" aria-hidden="true"><use href="#i-x" /></svg></button
+								></span>
+							</div>
+						</div>
+						<div style="position: relative">
+							<span class="label">Microphone</span
+							><button class="field" type="button">
+								<svg class="i" aria-hidden="true"><use href="#i-mic" /></svg
+								><span class="grow">MacBook Pro Microphone</span><span class="meta">Default</span
+								><svg class="i s14" aria-hidden="true"><use href="#i-chev-d" /></svg>
+							</button>
+						</div>
+						<div>
+							<span class="label">Sound check</span>
+							<div class="meters">
+								<div class="meter-row">
+									<div class="top">
+										<span class="name">Microphone <span>· You</span></span
+										><span class="state">Waiting for sound</span>
+									</div>
+									<div class="meter flat" style="--lv: 0%"><i></i></div>
+								</div>
+								<div class="meter-row">
+									<div class="top">
+										<span class="name">System Audio <span>· Them</span></span
+										><span class="state">Waiting for sound</span>
+									</div>
+									<div class="meter flat" style="--lv: 0%"><i></i></div>
+								</div>
+							</div>
+						</div>
+						<p class="hint">
+							<svg class="i s14" aria-hidden="true"><use href="#i-mic" /></svg
+							><span>Say something to check your mic. Play any audio to check the call sound.</span>
+						</p>
+						<p class="hint" style="margin-top: -6px">
+							<svg class="i s14" aria-hidden="true"><use href="#i-headphones" /></svg
+							><span>Use headphones so your mic does not pick up the other side.</span>
+						</p>
+						<button class="btn primary lg block" type="button">
+							<svg class="i" aria-hidden="true"><use href="#i-video" /></svg>Record
+						</button>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag"><b>c2 ready-live</b> Both sources heard. Names as chips</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head"><h3>Call Transcript</h3></div>
+						<div>
+							<span class="label">Save to</span
+							><button class="field" type="button">
+								<svg class="i" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Meetings</span><span class="meta">Created on first use</span
+								><svg class="i s14" aria-hidden="true"><use href="#i-chev-r" /></svg>
+							</button>
+						</div>
+						<div>
+							<span class="label">Between</span>
+							<div class="field chips focus-ring" style="min-height: 32px">
+								<span class="chip"
+									>Vlad Bibire<button type="button" aria-label="Remove Vlad Bibire">
+										<svg class="i s12" aria-hidden="true"><use href="#i-x" /></svg></button></span
+								><span class="chip"
+									>Jane Doe<button type="button" aria-label="Remove Jane Doe">
+										<svg class="i s12" aria-hidden="true"><use href="#i-x" /></svg></button></span
+								><span class="caret-blink"></span>
+							</div>
+						</div>
+						<div style="position: relative">
+							<span class="label">Microphone</span
+							><button class="field" type="button">
+								<svg class="i" aria-hidden="true"><use href="#i-mic" /></svg
+								><span class="grow">MacBook Pro Microphone</span><span class="meta">Default</span
+								><svg class="i s14" aria-hidden="true"><use href="#i-chev-d" /></svg>
+							</button>
+						</div>
+						<div>
+							<span class="label">Sound check</span>
+							<div class="meters">
+								<div class="meter-row">
+									<div class="top">
+										<span class="name">Microphone <span>· You</span></span
+										><span class="state on">Hearing you</span>
+									</div>
+									<div class="meter" style="--lv: 62%"><i></i></div>
+								</div>
+								<div class="meter-row">
+									<div class="top">
+										<span class="name">System Audio <span>· Them</span></span
+										><span class="state on">Hearing the call</span>
+									</div>
+									<div class="meter" style="--lv: 38%"><i></i></div>
+								</div>
+							</div>
+						</div>
+						<p class="hint">
+							<svg class="i s14" aria-hidden="true"><use href="#i-mic" /></svg
+							><span>Say something to check your mic. Play any audio to check the call sound.</span>
+						</p>
+						<p class="hint" style="margin-top: -6px">
+							<svg class="i s14" aria-hidden="true"><use href="#i-headphones" /></svg
+							><span>Use headphones so your mic does not pick up the other side.</span>
+						</p>
+						<button class="btn primary lg block" type="button">
+							<svg class="i" aria-hidden="true"><use href="#i-video" /></svg>Record
+						</button>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag"><b>c3 mic-menu</b> Device picker open</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head"><h3>Call Transcript</h3></div>
+						<div>
+							<span class="label">Save to</span
+							><button class="field" type="button">
+								<svg class="i" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Meetings</span><span class="meta">Created on first use</span
+								><svg class="i s14" aria-hidden="true"><use href="#i-chev-r" /></svg>
+							</button>
+						</div>
+						<div>
+							<span class="label">Between</span>
+							<div class="field chips" style="min-height: 32px">
+								<span class="chip"
+									>Vlad Bibire<button type="button" aria-label="Remove Vlad Bibire">
+										<svg class="i s12" aria-hidden="true"><use href="#i-x" /></svg></button
+								></span>
+							</div>
+						</div>
+						<div style="position: relative">
+							<span class="label">Microphone</span
+							><button class="field" type="button">
+								<svg class="i" aria-hidden="true"><use href="#i-mic" /></svg
+								><span class="grow">MacBook Pro Microphone</span><span class="meta">Default</span
+								><svg class="i s14" aria-hidden="true"><use href="#i-chev-d" /></svg>
+							</button>
+							<div
+								class="menu"
+								style="position: absolute; left: 16px; right: 16px; margin-top: 0; z-index: 5"
+							>
+								<div class="item hl">
+									<svg class="i s14" aria-hidden="true"><use href="#i-check" /></svg
+									><span class="grow">MacBook Pro Microphone</span><span class="meta">Default</span>
+								</div>
+								<div class="item">
+									<span style="width: 14px"></span><span class="grow">AirPods Pro</span
+									><span class="meta">Bluetooth</span>
+								</div>
+								<div class="item">
+									<span style="width: 14px"></span
+									><span class="grow">Studio Display Microphone</span
+									><span class="meta">Display</span>
+								</div>
+								<div class="item">
+									<span style="width: 14px"></span><span class="grow">Scarlett 2i2</span
+									><span class="meta">USB</span>
+								</div>
+							</div>
+						</div>
+						<div>
+							<span class="label">Sound check</span>
+							<div class="meters">
+								<div class="meter-row">
+									<div class="top">
+										<span class="name">Microphone <span>· You</span></span
+										><span class="state on">Hearing you</span>
+									</div>
+									<div class="meter" style="--lv: 62%"><i></i></div>
+								</div>
+								<div class="meter-row">
+									<div class="top">
+										<span class="name">System Audio <span>· Them</span></span
+										><span class="state">Waiting for sound</span>
+									</div>
+									<div class="meter flat" style="--lv: 0%"><i></i></div>
+								</div>
+							</div>
+						</div>
+						<p class="hint">
+							<svg class="i s14" aria-hidden="true"><use href="#i-mic" /></svg
+							><span>Say something to check your mic. Play any audio to check the call sound.</span>
+						</p>
+						<p class="hint" style="margin-top: -6px">
+							<svg class="i s14" aria-hidden="true"><use href="#i-headphones" /></svg
+							><span>Use headphones so your mic does not pick up the other side.</span>
+						</p>
+						<button class="btn primary lg block" type="button">
+							<svg class="i" aria-hidden="true"><use href="#i-video" /></svg>Record
+						</button>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag">
+					<b>c4 no-signal</b> Flat for 6 s: Granola-style diagnostic. Record stays enabled
+				</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head"><h3>Call Transcript</h3></div>
+						<div>
+							<span class="label">Save to</span
+							><button class="field" type="button">
+								<svg class="i" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Meetings</span><span class="meta">Created on first use</span
+								><svg class="i s14" aria-hidden="true"><use href="#i-chev-r" /></svg>
+							</button>
+						</div>
+						<div>
+							<span class="label">Between</span>
+							<div class="field chips" style="min-height: 32px">
+								<span class="chip"
+									>Vlad Bibire<button type="button" aria-label="Remove Vlad Bibire">
+										<svg class="i s12" aria-hidden="true"><use href="#i-x" /></svg></button
+								></span>
+							</div>
+						</div>
+						<div style="position: relative">
+							<span class="label">Microphone</span
+							><button class="field" type="button">
+								<svg class="i" aria-hidden="true"><use href="#i-mic" /></svg
+								><span class="grow">MacBook Pro Microphone</span><span class="meta">Default</span
+								><svg class="i s14" aria-hidden="true"><use href="#i-chev-d" /></svg>
+							</button>
+						</div>
+						<div>
+							<span class="label">Sound check</span>
+							<div class="meters">
+								<div class="meter-row">
+									<div class="top">
+										<span class="name">Microphone <span>· You</span></span
+										><span class="state off">Not hearing your mic</span>
+									</div>
+									<div class="meter flat" style="--lv: 0%"><i></i></div>
+								</div>
+								<div class="meter-row">
+									<div class="top">
+										<span class="name">System Audio <span>· Them</span></span
+										><span class="state off">Not hearing the call</span>
+									</div>
+									<div class="meter flat" style="--lv: 0%"><i></i></div>
+								</div>
+							</div>
+						</div>
+						<p class="hint">
+							<svg class="i s14" aria-hidden="true"><use href="#i-mic" /></svg
+							><span>Check the microphone above. Play something, or start the call first.</span>
+						</p>
+						<p class="hint" style="margin-top: -6px">
+							<svg class="i s14" aria-hidden="true"><use href="#i-headphones" /></svg
+							><span>Use headphones so your mic does not pick up the other side.</span>
+						</p>
+						<button class="btn primary lg block" type="button">
+							<svg class="i" aria-hidden="true"><use href="#i-video" /></svg>Record
+						</button>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag"><b>c5 bluetooth-mic</b> Hint when a Bluetooth input is chosen</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head"><h3>Call Transcript</h3></div>
+						<div>
+							<span class="label">Save to</span
+							><button class="field" type="button">
+								<svg class="i" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Meetings</span><span class="meta">Created on first use</span
+								><svg class="i s14" aria-hidden="true"><use href="#i-chev-r" /></svg>
+							</button>
+						</div>
+						<div>
+							<span class="label">Between</span>
+							<div class="field chips" style="min-height: 32px">
+								<span class="chip"
+									>Vlad Bibire<button type="button" aria-label="Remove Vlad Bibire">
+										<svg class="i s12" aria-hidden="true"><use href="#i-x" /></svg></button
+								></span>
+							</div>
+						</div>
+						<div style="position: relative">
+							<span class="label">Microphone</span
+							><button class="field" type="button">
+								<svg class="i" aria-hidden="true"><use href="#i-mic" /></svg
+								><span class="grow">AirPods Pro</span><span class="meta">Bluetooth</span
+								><svg class="i s14" aria-hidden="true"><use href="#i-chev-d" /></svg>
+							</button>
+						</div>
+						<p class="hint warn" style="margin-top: -6px">
+							<svg class="i s14" aria-hidden="true"><use href="#i-bluetooth" /></svg
+							><span
+								>Bluetooth headsets lower audio quality. If the transcript is poor, pick the
+								built-in microphone.</span
+							>
+						</p>
+						<div>
+							<span class="label">Sound check</span>
+							<div class="meters">
+								<div class="meter-row">
+									<div class="top">
+										<span class="name">Microphone <span>· You</span></span
+										><span class="state on">Hearing you</span>
+									</div>
+									<div class="meter" style="--lv: 62%"><i></i></div>
+								</div>
+								<div class="meter-row">
+									<div class="top">
+										<span class="name">System Audio <span>· Them</span></span
+										><span class="state on">Hearing the call</span>
+									</div>
+									<div class="meter" style="--lv: 38%"><i></i></div>
+								</div>
+							</div>
+						</div>
+						<p class="hint">
+							<svg class="i s14" aria-hidden="true"><use href="#i-mic" /></svg
+							><span>Say something to check your mic. Play any audio to check the call sound.</span>
+						</p>
+						<p class="hint" style="margin-top: -6px">
+							<svg class="i s14" aria-hidden="true"><use href="#i-headphones" /></svg
+							><span>Use headphones so your mic does not pick up the other side.</span>
+						</p>
+						<button class="btn primary lg block" type="button">
+							<svg class="i" aria-hidden="true"><use href="#i-video" /></svg>Record
+						</button>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag">
+					<b>c6 model-downloading</b> prepare running (assets events). Record disabled
+				</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head"><h3>Call Transcript</h3></div>
+						<div>
+							<span class="label">Save to</span
+							><button class="field" type="button">
+								<svg class="i" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Meetings</span><span class="meta">Created on first use</span
+								><svg class="i s14" aria-hidden="true"><use href="#i-chev-r" /></svg>
+							</button>
+						</div>
+						<div>
+							<span class="label">Between</span>
+							<div class="field chips" style="min-height: 32px">
+								<span class="chip"
+									>Vlad Bibire<button type="button" aria-label="Remove Vlad Bibire">
+										<svg class="i s12" aria-hidden="true"><use href="#i-x" /></svg></button
+								></span>
+							</div>
+						</div>
+						<div style="position: relative">
+							<span class="label">Microphone</span
+							><button class="field" type="button">
+								<svg class="i" aria-hidden="true"><use href="#i-mic" /></svg
+								><span class="grow">MacBook Pro Microphone</span><span class="meta">Default</span
+								><svg class="i s14" aria-hidden="true"><use href="#i-chev-d" /></svg>
+							</button>
+						</div>
+						<div class="card">
+							<div class="row">
+								<span class="title">Speech model</span><span class="pct">42%</span>
+							</div>
+							<div class="progress" role="progressbar" aria-valuenow="42">
+								<i style="--p: 42%"></i>
+							</div>
+							<span class="sub"
+								>Downloading English (UK). One-time download, then transcription runs fully on this
+								Mac.</span
+							>
+						</div>
+						<div>
+							<span class="label">Sound check</span>
+							<div class="meters">
+								<div class="meter-row">
+									<div class="top">
+										<span class="name">Microphone <span>· You</span></span
+										><span class="state on">Hearing you</span>
+									</div>
+									<div class="meter" style="--lv: 62%"><i></i></div>
+								</div>
+								<div class="meter-row">
+									<div class="top">
+										<span class="name">System Audio <span>· Them</span></span
+										><span class="state on">Hearing the call</span>
+									</div>
+									<div class="meter" style="--lv: 38%"><i></i></div>
+								</div>
+							</div>
+						</div>
+						<p class="hint">
+							<svg class="i s14" aria-hidden="true"><use href="#i-mic" /></svg
+							><span>Say something to check your mic. Play any audio to check the call sound.</span>
+						</p>
+						<p class="hint" style="margin-top: -6px">
+							<svg class="i s14" aria-hidden="true"><use href="#i-headphones" /></svg
+							><span>Use headphones so your mic does not pick up the other side.</span>
+						</p>
+						<button class="btn primary lg block disabled" type="button">
+							<svg class="i" aria-hidden="true"><use href="#i-video" /></svg>Record
+						</button>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag"><b>c7 model-failed</b> assets_failed</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head"><h3>Call Transcript</h3></div>
+						<div>
+							<span class="label">Save to</span
+							><button class="field" type="button">
+								<svg class="i" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Meetings</span><span class="meta">Created on first use</span
+								><svg class="i s14" aria-hidden="true"><use href="#i-chev-r" /></svg>
+							</button>
+						</div>
+						<div>
+							<span class="label">Between</span>
+							<div class="field chips" style="min-height: 32px">
+								<span class="chip"
+									>Vlad Bibire<button type="button" aria-label="Remove Vlad Bibire">
+										<svg class="i s12" aria-hidden="true"><use href="#i-x" /></svg></button
+								></span>
+							</div>
+						</div>
+						<div style="position: relative">
+							<span class="label">Microphone</span
+							><button class="field" type="button">
+								<svg class="i" aria-hidden="true"><use href="#i-mic" /></svg
+								><span class="grow">MacBook Pro Microphone</span><span class="meta">Default</span
+								><svg class="i s14" aria-hidden="true"><use href="#i-chev-d" /></svg>
+							</button>
+						</div>
+						<div class="card">
+							<div class="row">
+								<span class="title">Speech model</span
+								><button class="btn sm" type="button">Retry</button>
+							</div>
+							<span class="sub" style="color: var(--destructive)"
+								>Could not download the speech model. Connect to the internet and try again.</span
+							>
+						</div>
+						<div>
+							<span class="label">Sound check</span>
+							<div class="meters">
+								<div class="meter-row">
+									<div class="top">
+										<span class="name">Microphone <span>· You</span></span
+										><span class="state">Waiting for sound</span>
+									</div>
+									<div class="meter flat" style="--lv: 0%"><i></i></div>
+								</div>
+								<div class="meter-row">
+									<div class="top">
+										<span class="name">System Audio <span>· Them</span></span
+										><span class="state">Waiting for sound</span>
+									</div>
+									<div class="meter flat" style="--lv: 0%"><i></i></div>
+								</div>
+							</div>
+						</div>
+						<p class="hint">
+							<svg class="i s14" aria-hidden="true"><use href="#i-mic" /></svg
+							><span>Say something to check your mic. Play any audio to check the call sound.</span>
+						</p>
+						<p class="hint" style="margin-top: -6px">
+							<svg class="i s14" aria-hidden="true"><use href="#i-headphones" /></svg
+							><span>Use headphones so your mic does not pick up the other side.</span>
+						</p>
+						<button class="btn primary lg block disabled" type="button">
+							<svg class="i" aria-hidden="true"><use href="#i-video" /></svg>Record
+						</button>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag"><b>c8 docs-not-connected</b> Record disabled until Docs is connected</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head"><h3>Call Transcript</h3></div>
+						<div>
+							<span class="label">Save to</span>
+							<div class="field" style="color: var(--muted-foreground)">
+								<svg class="i" aria-hidden="true"><use href="#i-doc" /></svg
+								><span class="grow">Not connected to UNTK Docs</span
+								><span style="color: var(--foreground); font-weight: 500; font-size: 12px"
+									>Connect</span
+								>
+							</div>
+						</div>
+						<div>
+							<span class="label">Between</span>
+							<div class="field chips" style="min-height: 32px">
+								<span class="chip"
+									>Vlad Bibire<button type="button" aria-label="Remove Vlad Bibire">
+										<svg class="i s12" aria-hidden="true"><use href="#i-x" /></svg></button
+								></span>
+							</div>
+						</div>
+						<div style="position: relative">
+							<span class="label">Microphone</span
+							><button class="field" type="button">
+								<svg class="i" aria-hidden="true"><use href="#i-mic" /></svg
+								><span class="grow">MacBook Pro Microphone</span><span class="meta">Default</span
+								><svg class="i s14" aria-hidden="true"><use href="#i-chev-d" /></svg>
+							</button>
+						</div>
+						<div>
+							<span class="label">Sound check</span>
+							<div class="meters">
+								<div class="meter-row">
+									<div class="top">
+										<span class="name">Microphone <span>· You</span></span
+										><span class="state on">Hearing you</span>
+									</div>
+									<div class="meter" style="--lv: 62%"><i></i></div>
+								</div>
+								<div class="meter-row">
+									<div class="top">
+										<span class="name">System Audio <span>· Them</span></span
+										><span class="state on">Hearing the call</span>
+									</div>
+									<div class="meter" style="--lv: 38%"><i></i></div>
+								</div>
+							</div>
+						</div>
+						<p class="hint">
+							<svg class="i s14" aria-hidden="true"><use href="#i-mic" /></svg
+							><span>Say something to check your mic. Play any audio to check the call sound.</span>
+						</p>
+						<p class="hint" style="margin-top: -6px">
+							<svg class="i s14" aria-hidden="true"><use href="#i-headphones" /></svg
+							><span>Use headphones so your mic does not pick up the other side.</span>
+						</p>
+						<button class="btn primary lg block disabled" type="button">
+							<svg class="i" aria-hidden="true"><use href="#i-video" /></svg>Record
+						</button>
+						<p class="caption">Connect Docs to record.</p>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag">
+					<b>c9 starting</b> Record pressed: start sent, waiting for started (popup closes on
+					started)
+				</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head"><h3>Call Transcript</h3></div>
+						<div>
+							<span class="label">Save to</span
+							><button class="field" type="button">
+								<svg class="i" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Meetings</span><span class="meta">Created on first use</span
+								><svg class="i s14" aria-hidden="true"><use href="#i-chev-r" /></svg>
+							</button>
+						</div>
+						<div>
+							<span class="label">Between</span>
+							<div class="field chips" style="min-height: 32px">
+								<span class="chip"
+									>Vlad Bibire<button type="button" aria-label="Remove Vlad Bibire">
+										<svg class="i s12" aria-hidden="true"><use href="#i-x" /></svg></button
+								></span>
+							</div>
+						</div>
+						<div style="position: relative">
+							<span class="label">Microphone</span
+							><button class="field" type="button">
+								<svg class="i" aria-hidden="true"><use href="#i-mic" /></svg
+								><span class="grow">MacBook Pro Microphone</span><span class="meta">Default</span
+								><svg class="i s14" aria-hidden="true"><use href="#i-chev-d" /></svg>
+							</button>
+						</div>
+						<div>
+							<span class="label">Sound check</span>
+							<div class="meters">
+								<div class="meter-row">
+									<div class="top">
+										<span class="name">Microphone <span>· You</span></span
+										><span class="state on">Hearing you</span>
+									</div>
+									<div class="meter" style="--lv: 62%"><i></i></div>
+								</div>
+								<div class="meter-row">
+									<div class="top">
+										<span class="name">System Audio <span>· Them</span></span
+										><span class="state on">Hearing the call</span>
+									</div>
+									<div class="meter" style="--lv: 38%"><i></i></div>
+								</div>
+							</div>
+						</div>
+						<p class="hint">
+							<svg class="i s14" aria-hidden="true"><use href="#i-mic" /></svg
+							><span>Say something to check your mic. Play any audio to check the call sound.</span>
+						</p>
+						<p class="hint" style="margin-top: -6px">
+							<svg class="i s14" aria-hidden="true"><use href="#i-headphones" /></svg
+							><span>Use headphones so your mic does not pick up the other side.</span>
+						</p>
+						<button class="btn primary lg block disabled" type="button">
+							<svg class="i s14 spin" aria-hidden="true"><use href="#i-loader" /></svg>Starting…
+						</button>
+					</div>
+				</div>
+			</div>
+			<div class="case">
+				<div class="tag">
+					<b>c10 start-failed</b> capture_failed (fatal), Record available again
+				</div>
+				<div class="stage">
+					<div class="popup" style="">
+						<button class="icon-btn p-close" type="button" aria-label="Close">
+							<svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+						</button>
+						<div class="p-head"><h3>Call Transcript</h3></div>
+						<div class="banner">
+							<svg class="i s14" aria-hidden="true"><use href="#i-alert" /></svg
+							><span
+								>Could not start recording. Check your microphone and system audio, then try
+								again.</span
+							>
+						</div>
+						<div>
+							<span class="label">Save to</span
+							><button class="field" type="button">
+								<svg class="i" aria-hidden="true"><use href="#i-folder" /></svg
+								><span class="grow">Meetings</span><span class="meta">Created on first use</span
+								><svg class="i s14" aria-hidden="true"><use href="#i-chev-r" /></svg>
+							</button>
+						</div>
+						<div>
+							<span class="label">Between</span>
+							<div class="field chips" style="min-height: 32px">
+								<span class="chip"
+									>Vlad Bibire<button type="button" aria-label="Remove Vlad Bibire">
+										<svg class="i s12" aria-hidden="true"><use href="#i-x" /></svg></button
+								></span>
+							</div>
+						</div>
+						<div style="position: relative">
+							<span class="label">Microphone</span
+							><button class="field" type="button">
+								<svg class="i" aria-hidden="true"><use href="#i-mic" /></svg
+								><span class="grow">MacBook Pro Microphone</span><span class="meta">Default</span
+								><svg class="i s14" aria-hidden="true"><use href="#i-chev-d" /></svg>
+							</button>
+						</div>
+						<div>
+							<span class="label">Sound check</span>
+							<div class="meters">
+								<div class="meter-row">
+									<div class="top">
+										<span class="name">Microphone <span>· You</span></span
+										><span class="state on">Hearing you</span>
+									</div>
+									<div class="meter" style="--lv: 62%"><i></i></div>
+								</div>
+								<div class="meter-row">
+									<div class="top">
+										<span class="name">System Audio <span>· Them</span></span
+										><span class="state on">Hearing the call</span>
+									</div>
+									<div class="meter" style="--lv: 38%"><i></i></div>
+								</div>
+							</div>
+						</div>
+						<p class="hint">
+							<svg class="i s14" aria-hidden="true"><use href="#i-mic" /></svg
+							><span>Say something to check your mic. Play any audio to check the call sound.</span>
+						</p>
+						<p class="hint" style="margin-top: -6px">
+							<svg class="i s14" aria-hidden="true"><use href="#i-headphones" /></svg
+							><span>Use headphones so your mic does not pick up the other side.</span>
+						</p>
+						<button class="btn primary lg block" type="button">
+							<svg class="i" aria-hidden="true"><use href="#i-video" /></svg>Record
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</body>
+</html>
