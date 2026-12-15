@@ -1,10 +1,11 @@
 import { Menu, type MenuItemConstructorOptions, type WebContents } from 'electron'
 import { APPS } from './apps'
 import type { Shell } from './shell'
+import type { Transcript } from './transcript'
 
 const ZOOM_STEP = 0.5
 
-export function installMenu(getShell: () => Shell | undefined) {
+export function installMenu(getShell: () => Shell | undefined, transcript?: Transcript) {
 	const onActive = (fn: (contents: WebContents) => void) => () => {
 		const shell = getShell()
 		if (shell && !shell.window.isDestroyed()) fn(shell.activeView().webContents)
@@ -13,7 +14,20 @@ export function installMenu(getShell: () => Shell | undefined) {
 
 	const template: MenuItemConstructorOptions[] = [
 		...(isMac ? [{ role: 'appMenu' } as MenuItemConstructorOptions] : []),
-		{ role: 'fileMenu' },
+		transcript
+			? {
+					label: 'File',
+					submenu: [
+						{
+							label: 'Call Transcript',
+							accelerator: 'CmdOrCtrl+Shift+R',
+							click: () => transcript.toggle(),
+						},
+						{ type: 'separator' },
+						{ role: 'close' },
+					],
+				}
+			: { role: 'fileMenu' },
 		{ role: 'editMenu' },
 		{
 			label: 'View',
@@ -25,7 +39,7 @@ export function installMenu(getShell: () => Shell | undefined) {
 				},
 				{
 					label: 'Force Reload',
-					accelerator: 'Shift+CmdOrCtrl+R',
+					accelerator: transcript ? 'Alt+CmdOrCtrl+R' : 'Shift+CmdOrCtrl+R',
 					click: onActive((c) => c.reloadIgnoringCache()),
 				},
 				{

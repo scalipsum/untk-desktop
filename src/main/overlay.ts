@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 import { ipcMain, WebContentsView, type IpcMainEvent } from 'electron'
 import { setNotifier, type Notice } from './notifier'
+import { rendererUrl } from './renderer'
 import type { Shell } from './shell'
 
 const WIDTH = 380
@@ -80,7 +81,5 @@ export function createOverlay(shell: Shell) {
 		dismiss,
 	})
 
-	if (process.env.ELECTRON_RENDERER_URL)
-		void view.webContents.loadURL(`${process.env.ELECTRON_RENDERER_URL}/index.html`)
-	else void view.webContents.loadFile(join(__dirname, '../renderer/index.html'))
+	void view.webContents.loadURL(rendererUrl('overlay'))
 }
