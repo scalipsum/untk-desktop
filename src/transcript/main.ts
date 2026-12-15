@@ -363,8 +363,8 @@ function chipField() {
 		commit()
 		refocus()
 	})
-	input.addEventListener('blur', () => {
-		if (commit()) render()
+	input.addEventListener('blur', (event) => {
+		if (commit() && !(event.relatedTarget instanceof HTMLElement)) render()
 	})
 	const chips = state.names.map((name, index) =>
 		h(
