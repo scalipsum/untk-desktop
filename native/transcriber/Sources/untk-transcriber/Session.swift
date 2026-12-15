@@ -17,6 +17,7 @@ final class Session {
 	private let system = SystemTap()
 	private var writer: TranscriptWriter?
 	private var transcribers: [String: AnyObject] = [:]
+	private var idleTimer: DispatchSourceTimer?
 
 	var transcriptPath: String? { writer?.path }
 
@@ -34,7 +35,6 @@ final class Session {
 	}
 
 	func start(id: String?) async throws {
-		let startHostTime = AudioGetCurrentHostTime()
 		var localeTag: String?
 
 		if mode == .record {
@@ -42,20 +42,27 @@ final class Session {
 			guard #available(macOS 26, *) else {
 				throw HelperError(code: "transcriber_unavailable", message: "On-device transcription requires macOS 26 or later")
 			}
+			let writer = try TranscriptWriter(path: outputPath)
+			self.writer = writer
 			let locale = try await SpeechSupport.resolveLocale(localeID)
 			localeTag = locale.identifier(.bcp47)
 			try await SpeechSupport.ensureAssets(locale: locale)
 			guard !isCancelled else { return }
-			let writer = try TranscriptWriter(path: outputPath)
-			self.writer = writer
 			for source in ["mic", "system"] {
-				let transcriber = try await StreamTranscriber(source: source, locale: locale, writer: writer, sessionStartHostTime: startHostTime)
+				let transcriber = try await StreamTranscriber(source: source, locale: locale, writer: writer)
 				try await transcriber.start()
 				transcribers[source] = transcriber
 			}
 			guard !isCancelled else { return }
 		}
 
+		let startHostTime = AudioGetCurrentHostTime()
+		let startedAt = Date()
+		if #available(macOS 26, *) {
+			for case let transcriber as StreamTranscriber in transcribers.values {
+				transcriber.sessionStartHostTime = startHostTime
+			}
+		}
 		let micMeter = LevelMeter(source: "mic")
 		let systemMeter = LevelMeter(source: "system")
 		let micSink = sink(for: "mic", meter: micMeter)
@@ -90,12 +97,21 @@ final class Session {
 			throw HelperError(code: "capture_failed", message: "Neither the microphone nor system audio could be captured")
 		}
 
+		let timer = DispatchSource.makeTimerSource(queue: DispatchQueue(label: "untk.levels.idle"))
+		timer.schedule(deadline: .now() + 0.2, repeating: 1 / LevelMeter.rate)
+		timer.setEventHandler {
+			micMeter.emitSilenceIfIdle()
+			systemMeter.emitSilenceIfIdle()
+		}
+		timer.resume()
+		idleTimer = timer
+
 		Output.emit("started", [
 			"id": id,
 			"mode": mode.rawValue,
 			"transcriptPath": writer?.path,
 			"locale": localeTag,
-			"startedAt": ISO8601DateFormatter.withFractionalSeconds.string(from: Date()),
+			"startedAt": ISO8601DateFormatter.withFractionalSeconds.string(from: startedAt),
 			"sources": [
 				"mic": mic != nil ? ["deviceId": micDevice?.uid ?? "", "name": micDevice?.name ?? ""] as [String: Any] : NSNull(),
 				"system": systemRunning,
@@ -124,6 +140,8 @@ final class Session {
 
 	func stop() async {
 		cancel()
+		idleTimer?.cancel()
+		idleTimer = nil
 		mic?.stop()
 		mic = nil
 		system.stop()

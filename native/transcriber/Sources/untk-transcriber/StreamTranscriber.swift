@@ -68,15 +68,14 @@ final class StreamTranscriber {
 	private let input: AsyncStream<AnalyzerInput>.Continuation
 	private let inputStream: AsyncStream<AnalyzerInput>
 	private let writer: TranscriptWriter
-	private let sessionStartHostTime: UInt64
+	var sessionStartHostTime: UInt64 = 0
 	private var expectedStart: Double?
 	private var converter: AVAudioConverter?
 	private var resultsTask: Task<Void, Never>?
 
-	init(source: String, locale: Locale, writer: TranscriptWriter, sessionStartHostTime: UInt64) async throws {
+	init(source: String, locale: Locale, writer: TranscriptWriter) async throws {
 		self.source = source
 		self.writer = writer
-		self.sessionStartHostTime = sessionStartHostTime
 		module = SpeechSupport.makeModule(locale: locale)
 		analyzer = SpeechAnalyzer(modules: [module], options: .init(priority: .userInitiated, modelRetention: .processLifetime))
 		guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [module]) else {
